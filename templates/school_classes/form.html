@@ -1,0 +1,49 @@
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_subtitle %}Sinf ma’lumotlarini kiriting{% endblock %}
+
+{% block content %}
+<form method="post" style="margin-top:25px; max-width:700px;">
+    {% csrf_token %}
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+        <input name="name" placeholder="Sinf nomi: 9-B" required value="{{ school_class.name|default:'' }}">
+        <input name="teacher_name" placeholder="Sinf rahbari" value="{{ school_class.teacher_name|default:'' }}">
+        <input name="room" placeholder="Xona" value="{{ school_class.room|default:'' }}">
+    </div>
+
+    <textarea name="description" placeholder="Izoh" style="margin-top:15px; width:100%; height:100px;">{{ school_class.description|default:'' }}</textarea>
+
+    <button type="submit">Saqlash</button>
+    <a href="{% url 'class_list' %}" class="back">Ortga</a>
+</form>
+
+<style>
+    input, textarea {
+        padding: 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(73,255,154,.25);
+        background: #071a11;
+        color: white;
+        box-sizing: border-box;
+    }
+
+    button {
+        margin-top: 18px;
+        padding: 14px 22px;
+        border: none;
+        border-radius: 14px;
+        background: #49ff9a;
+        color: #031008;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .back {
+        margin-left: 10px;
+        color: #49ff9a;
+        text-decoration: none;
+    }
+</style>
+{% endblock %}

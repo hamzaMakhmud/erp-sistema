@@ -1,0 +1,43 @@
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}Ota-ona Dashboard{% endblock %}
+{% block page_subtitle %}Farzandingiz natijalari va davomat holati{% endblock %}
+
+{% block content %}
+
+<div class="cards">
+    <div class="card"><h2>{{ children_count }}</h2><p>Farzandlarim</p></div>
+    <div class="card"><h2>{{ results_count }}</h2><p>Natijalar</p></div>
+    <div class="card"><h2>{{ attendance_present }}</h2><p>Keldi</p></div>
+    <div class="card"><h2>{{ attendance_absent }}</h2><p>Kelmadi</p></div>
+</div>
+
+<div class="cards" style="margin-top:25px;">
+    <div class="card"><h2>{{ attendance_late }}</h2><p>Kechikdi</p></div>
+    <div class="card"><h2>{{ attendance_excused }}</h2><p>Sababli</p></div>
+</div>
+
+<h2 style="margin-top:35px;">Farzandlarim</h2>
+
+{% for item in children_stats %}
+    <div class="card" style="margin-top:15px;">
+        <h3>{{ item.child.last_name }} {{ item.child.first_name }}</h3>
+        <p>Sinf: {{ item.child.school_class.name|default:"-" }}</p>
+        <p>Natijalar soni: {{ item.results_count }}</p>
+
+        <p>
+            O‘rtacha natija:
+            {% if item.average >= 90 %}
+                <b style="color:#49ff9a;">{{ item.average }}%</b>
+            {% elif item.average >= 70 %}
+                <b style="color:#ffd166;">{{ item.average }}%</b>
+            {% else %}
+                <b style="color:#ff6b6b;">{{ item.average }}%</b>
+            {% endif %}
+        </p>
+    </div>
+{% empty %}
+    <p style="margin-top:20px; color:#b9c7bf;">Sizga hali farzand biriktirilmagan.</p>
+{% endfor %}
+
+{% endblock %}

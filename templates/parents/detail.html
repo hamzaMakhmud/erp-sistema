@@ -1,0 +1,73 @@
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}{{ parent.full_name }}{% endblock %}
+{% block page_subtitle %}Ota-ona profili va farzandlari{% endblock %}
+
+{% block content %}
+
+<div style="
+    margin-top:25px;
+    max-width:900px;
+    background:#0c1f16;
+    padding:28px;
+    border-radius:22px;
+    border:1px solid rgba(73,255,154,.2);
+">
+
+    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:15px;">
+        <div class="card">
+            <p style="color:#b9c7bf;">Telefon</p>
+            <h3>{{ parent.phone }}</h3>
+        </div>
+
+        <div class="card">
+            <p style="color:#b9c7bf;">Login</p>
+            <h3>
+                {% if parent.user %}
+                    {{ parent.user.username }}
+                {% else %}
+                    -
+                {% endif %}
+            </h3>
+        </div>
+
+        <div class="card">
+            <p style="color:#b9c7bf;">Holat</p>
+            <h3>
+                {% if parent.is_active %}
+                    <span style="color:#49ff9a;">Faol</span>
+                {% else %}
+                    <span style="color:#ff6b6b;">Nofaol</span>
+                {% endif %}
+            </h3>
+        </div>
+    </div>
+
+    <h3 style="margin-top:28px; color:#49ff9a;">Farzandlari</h3>
+
+    {% for student in parent.students.all %}
+        <div style="
+            margin-top:10px;
+            padding:16px;
+            border-radius:14px;
+            background:#071a11;
+            border:1px solid rgba(73,255,154,.12);
+        ">
+            <b>{{ student.last_name }} {{ student.first_name }}</b>
+            <br>
+            <span style="color:#b9c7bf;">
+                Sinf: {{ student.school_class.name|default:"-" }}
+            </span>
+        </div>
+    {% empty %}
+        <p style="color:#b9c7bf;">Farzand biriktirilmagan.</p>
+    {% endfor %}
+
+    <div style="margin-top:25px;">
+        <a href="{% url 'parent_update' parent.id %}" class="add-btn">Tahrirlash</a>
+        <a href="{% url 'parent_delete' parent.id %}" style="margin-left:10px; color:#ff8a8a; text-decoration:none;">O‘chirish</a>
+        <a href="{% url 'parent_list' %}" style="margin-left:10px; color:#49ff9a; text-decoration:none;">Ortga</a>
+    </div>
+</div>
+
+{% endblock %}

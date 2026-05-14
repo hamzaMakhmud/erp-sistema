@@ -1,0 +1,46 @@
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}Farzandim davomatlari{% endblock %}
+{% block page_subtitle %}Farzandingizning davomat yozuvlari{% endblock %}
+
+{% block content %}
+<table style="width:100%; margin-top:25px; border-collapse:collapse;">
+    <thead>
+        <tr style="color:#49ff9a; text-align:left;">
+            <th style="padding:14px;">Sana</th>
+            <th style="padding:14px;">O'quvchi</th>
+            <th style="padding:14px;">Sinf</th>
+            <th style="padding:14px;">Holat</th>
+            <th style="padding:14px;">Izoh</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for item in attendances %}
+        <tr style="border-top:1px solid rgba(73,255,154,.15);">
+            <td style="padding:14px;">{{ item.date }}</td>
+            <td style="padding:14px;">{{ item.student.last_name }} {{ item.student.first_name }}</td>
+            <td style="padding:14px;">{{ item.student.school_class.name|default:"-" }}</td>
+            <td style="padding:14px;">
+                {% if item.status == "present" %}
+                    <span style="color:#49ff9a;">Keldi</span>
+                {% elif item.status == "late" %}
+                    <span style="color:#ffd166;">Kechikdi</span>
+                {% elif item.status == "excused" %}
+                    <span style="color:#61a5ff;">Sababli</span>
+                {% else %}
+                    <span style="color:#ff6b6b;">Kelmadi</span>
+                {% endif %}
+            </td>
+            <td style="padding:14px;">{{ item.note|default:"-" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5" style="padding:25px; color:#b9c7bf;">
+                Davomat yozuvlari topilmadi.
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

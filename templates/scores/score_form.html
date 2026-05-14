@@ -1,0 +1,130 @@
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_subtitle %}Test natijasini kiriting: to‘g‘ri javob × 1 savol bali = natija{% endblock %}
+
+{% block content %}
+
+<form method="post" style="margin-top:25px; max-width:900px;">
+    {% csrf_token %}
+
+    <div class="card">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+
+            <input
+                name="title"
+                placeholder="Imtihon nomi: Aprel nazorat testi"
+                required
+                value="{{ result.exam.title|default:'' }}"
+            >
+
+            <select name="subject" required>
+                <option value="">Fanni tanlang</option>
+                {% for subject in subjects %}
+                    <option value="{{ subject.id }}"
+                        {% if result.exam.subject.id == subject.id %}selected{% endif %}
+                    >
+                        {{ subject.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select name="student" required>
+                <option value="">O‘quvchini tanlang</option>
+                {% for student in students %}
+                    <option value="{{ student.id }}"
+                        {% if result.student.id == student.id %}selected{% endif %}
+                    >
+                        {{ student.last_name }} {{ student.first_name }}
+                        — {{ student.school_class.name|default:"-" }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select name="month" required>
+                <option value="">Oyni tanlang</option>
+                {% for value, label in months %}
+                    <option value="{{ value }}"
+                        {% if result.exam.month == value %}selected{% endif %}
+                    >
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <input
+                name="year"
+                type="number"
+                placeholder="Yil"
+                value="{{ result.exam.year|default:'2026' }}"
+                required
+            >
+
+            <input
+                name="total_questions"
+                type="number"
+                placeholder="Savollar soni"
+                value="{{ result.exam.total_questions|default:'25' }}"
+                required
+            >
+
+            <input
+                name="score_per_question"
+                type="number"
+                step="0.01"
+                placeholder="1 ta savol bali"
+                value="{{ result.exam.score_per_question|default:'4' }}"
+                required
+            >
+
+            <input
+                name="correct_answers"
+                type="number"
+                placeholder="To‘g‘ri javoblar soni"
+                value="{{ result.correct_answers|default:'' }}"
+                required
+            >
+
+        </div>
+
+        <textarea
+            name="comment"
+            placeholder="Izoh"
+            style="margin-top:15px; width:100%; height:100px;"
+        >{{ result.comment|default:'' }}</textarea>
+    </div>
+
+    <button type="submit">Saqlash</button>
+    <a href="{% url 'score_list' %}" class="back">Ortga</a>
+</form>
+
+<style>
+    input, select, textarea {
+        width: 100%;
+        padding: 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(73,255,154,.25);
+        background: #071a11;
+        color: white;
+        box-sizing: border-box;
+    }
+
+    button {
+        margin-top: 18px;
+        padding: 14px 22px;
+        border: none;
+        border-radius: 14px;
+        background: #49ff9a;
+        color: #031008;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .back {
+        margin-left: 10px;
+        color: #49ff9a;
+        text-decoration: none;
+    }
+</style>
+
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}Ustoz Dashboard{% endblock %}
+{% block page_subtitle %}Sizga biriktirilgan sinflar, fanlar va o‘quvchilar paneli{% endblock %}
+
+{% block content %}
+
+<div class="cards">
+    <div class="card"><h2>{{ classes_count }}</h2><p>Mening sinflarim</p></div>
+    <div class="card"><h2>{{ subjects_count }}</h2><p>Mening fanlarim</p></div>
+    <div class="card"><h2>{{ students_count }}</h2><p>O‘quvchilar</p></div>
+    <div class="card"><h2>{{ results_count }}</h2><p>Natijalar</p></div>
+</div>
+
+<h2 style="margin-top:35px;">Davomat</h2>
+
+<div class="cards">
+    <div class="card"><h2>{{ attendance_present }}</h2><p>Keldi</p></div>
+    <div class="card"><h2>{{ attendance_absent }}</h2><p>Kelmadi</p></div>
+    <div class="card"><h2>{{ attendance_late }}</h2><p>Kechikdi</p></div>
+    <div class="card"><h2>{{ attendance_excused }}</h2><p>Sababli</p></div>
+</div>
+
+{% endblock %}

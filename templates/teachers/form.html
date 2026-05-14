@@ -1,0 +1,102 @@
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_subtitle %}Ustoz ma’lumotlarini kiriting{% endblock %}
+
+{% block content %}
+<form method="post" style="margin-top:25px; max-width:900px;">
+    {% csrf_token %}
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+        <input name="last_name" placeholder="Familiya" required value="{{ teacher.last_name|default:'' }}">
+        <input name="first_name" placeholder="Ism" required value="{{ teacher.first_name|default:'' }}">
+        <input name="phone" placeholder="Telefon" value="{{ teacher.phone|default:'' }}">
+    </div>
+
+    <div style="margin-top:20px;">
+        <h3>Fanlar</h3>
+        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px;">
+            {% for subject in subjects %}
+                <label class="check-card">
+                    <input type="checkbox" name="subjects" value="{{ subject.id }}"
+                        {% if teacher and subject in teacher.subjects.all %}checked{% endif %}>
+                    {{ subject.name }}
+                </label>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div style="margin-top:20px;">
+        <h3>Sinflar</h3>
+        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px;">
+            {% for class in classes %}
+                <label class="check-card">
+                    <input type="checkbox" name="classes" value="{{ class.id }}"
+                        {% if teacher and class in teacher.classes.all %}checked{% endif %}>
+                    {{ class.name }}
+                </label>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div style="margin-top:20; display:flex; gap:20px;">
+        <label>
+            <input type="checkbox" name="is_class_teacher" {% if teacher.is_class_teacher %}checked{% endif %}>
+            Sinf rahbar
+        </label>
+
+        <label>
+            <input type="checkbox" name="is_active" {% if teacher.is_active or not teacher %}checked{% endif %}>
+            Faol
+        </label>
+    </div>
+
+    <div style="margin-top:20px;">
+        <h3>Login ma'lumotlari</h3>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+            <input name="username" placeholder="Login username" value="{{ teacher.user.username|default:'' }}">
+            <input name="password" type="password" placeholder="Parol {% if teacher %}(bo'sh qoldirilsa o'zgarmaydi){% endif %}">
+        </div>
+    </div>
+
+    <button type="submit">Saqlash</button>
+    <a href="{% url 'teacher_list' %}" class="back">Ortga</a>
+</form>
+
+<style>
+    input {
+        padding: 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(73,255,154,.25);
+        background: #071a11;
+        color: white;
+        box-sizing: border-box;
+    }
+
+    .check-card {
+        display:block;
+        background:#0c1f16;
+        border:1px solid rgba(73,255,154,.2);
+        padding:13px;
+        border-radius:13px;
+    }
+
+    button {
+        margin-top: 22px;
+        padding: 14px 22px;
+        border: none;
+        border-radius: 14px;
+        background: #49ff9a;
+        color: #031008;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .back {
+        margin-left: 10px;
+        color: #49ff9a;
+        text-decoration: none;
+    }
+</style>
+{% endblock %}

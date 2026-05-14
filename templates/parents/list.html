@@ -1,0 +1,84 @@
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}Ota-onalar{% endblock %}
+{% block page_subtitle %}Ota-onalar ro‘yxati va farzandlari{% endblock %}
+
+{% block content %}
+
+<div style="margin-top:25px; display:flex; justify-content:flex-end;">
+    <a href="{% url 'parent_create' %}" class="add-btn">+ Ota-ona qo‘shish</a>
+</div>
+
+<div class="card" style="margin-top:25px; overflow-x:auto;">
+    <table style="width:100%; border-collapse:collapse;">
+        <thead>
+            <tr style="color:#49ff9a; text-align:left;">
+                <th style="padding:14px;">F.I.Sh</th>
+                <th style="padding:14px;">Telefon</th>
+                <th style="padding:14px;">Login</th>
+                <th style="padding:14px;">Farzandlari</th>
+                <th style="padding:14px;">Holat</th>
+                <th style="padding:14px;">Amallar</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for parent in parents %}
+            <tr style="border-top:1px solid rgba(73,255,154,.15);">
+                <td style="padding:14px; font-weight:bold;">{{ parent.full_name }}</td>
+
+                <td style="padding:14px;">{{ parent.phone }}</td>
+
+                <td style="padding:14px;">
+                    {% if parent.user %}
+                        {{ parent.user.username }}
+                    {% else %}
+                        <span style="color:#ff8a8a;">Login yo‘q</span>
+                    {% endif %}
+                </td>
+
+                <td style="padding:14px;">
+                    {% for student in parent.students.all %}
+                        <span style="
+                            display:inline-block;
+                            margin:3px;
+                            padding:6px 10px;
+                            border-radius:999px;
+                            background:rgba(73,255,154,.12);
+                            color:#e6fff0;
+                        ">
+                            {{ student.last_name }} {{ student.first_name }}
+                        </span>
+                    {% empty %}
+                        <span style="color:#b9c7bf;">Farzand yo‘q</span>
+                    {% endfor %}
+                </td>
+
+                <td style="padding:14px;">
+                    {% if parent.is_active %}
+                        <span style="color:#49ff9a; font-weight:bold;">Faol</span>
+                    {% else %}
+                        <span style="color:#ff6b6b; font-weight:bold;">Nofaol</span>
+                    {% endif %}
+                </td>
+
+                <td style="padding:14px; white-space:nowrap;">
+                    <a href="{% url 'parent_detail' parent.id %}" style="color:#49ff9a; text-decoration:none;">Ko‘rish</a>
+                    |
+                    <a href="{% url 'parent_update' parent.id %}" style="color:#ffd166; text-decoration:none;">Tahrirlash</a>
+                    |
+                    <a href="{% url 'parent_delete' parent.id %}" style="color:#ff6b6b; text-decoration:none;">O‘chirish</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="padding:25px; color:#b9c7bf;">
+                    Hali ota-ona qo‘shilmagan.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

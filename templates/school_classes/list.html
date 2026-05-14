@@ -1,0 +1,142 @@
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}Sinflar{% endblock %}
+{% block page_subtitle %}Maktab sinflari va guruhlar ro‘yxati{% endblock %}
+
+{% block content %}
+
+<div class="cards" style="margin-top:25px;">
+    <div class="card">
+        <h2>{{ total_classes }}</h2>
+        <p>Jami sinflar</p>
+    </div>
+
+    <div class="card">
+        <h2>{{ classes_with_students }}</h2>
+        <p>O‘quvchisi bor sinflar</p>
+    </div>
+
+    <div class="card">
+        <h2>{{ empty_classes }}</h2>
+        <p>Bo‘sh sinflar</p>
+    </div>
+
+    <div class="card">
+        <h2>{{ total_students_in_classes }}</h2>
+        <p>Jami biriktirilgan o‘quvchilar</p>
+    </div>
+</div>
+
+<div style="margin-top:25px; display:flex; justify-content:space-between; gap:15px; align-items:flex-start; flex-wrap:wrap;">
+
+    <form method="get" style="display:flex; gap:12px; flex-wrap:wrap; flex:1;">
+        <input
+            type="text"
+            name="q"
+            value="{{ query }}"
+            placeholder="Sinf, rahbar, xona yoki izoh bo‘yicha qidirish..."
+            style="min-width:260px; flex:1;"
+        >
+
+        <button type="submit">Filter</button>
+
+        <a href="{% url 'class_list' %}"
+           class="btn"
+           style="background:#0c1f16; color:#49ff9a; border:1px solid rgba(73,255,154,.25);">
+            Tozalash
+        </a>
+    </form>
+
+    <div style="display:flex; gap:12px;">
+        <a href="{% url 'class_import_excel' %}"
+           style="background:#0c1f16; color:#49ff9a; padding:14px 20px; border-radius:14px; text-decoration:none; font-weight:bold; border:1px solid rgba(73,255,154,.35);">
+            Excel’dan import
+        </a>
+
+        <a href="{% url 'class_create' %}"
+           style="background:#49ff9a; color:#031008; padding:14px 20px; border-radius:14px; text-decoration:none; font-weight:bold;">
+            + Sinf qo‘shish
+        </a>
+    </div>
+
+</div>
+
+<div class="card" style="margin-top:25px; overflow-x:auto;">
+    <table style="width:100%; border-collapse:collapse;">
+        <thead>
+            <tr style="color:#49ff9a; text-align:left;">
+                <th style="padding:14px;">Sinf nomi</th>
+                <th style="padding:14px;">O‘quvchilar</th>
+                <th style="padding:14px;">Sinf rahbari</th>
+                <th style="padding:14px;">Xona</th>
+                <th style="padding:14px;">Izoh</th>
+                <th style="padding:14px;">Amallar</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in classes %}
+            <tr style="border-top:1px solid rgba(73,255,154,.15);">
+                <td style="padding:14px; font-weight:bold;">
+                    {{ item.name }}
+                </td>
+
+                <td style="padding:14px;">
+                    <span style="
+                        display:inline-block;
+                        padding:5px 10px;
+                        border-radius:999px;
+                        background:rgba(73,255,154,.12);
+                    ">
+                        {{ item.students_count }} ta
+                    </span>
+                </td>
+
+                <td style="padding:14px;">{{ item.teacher_name|default:"-" }}</td>
+                <td style="padding:14px;">{{ item.room|default:"-" }}</td>
+                <td style="padding:14px;">{{ item.description|default:"-" }}</td>
+
+                <td style="padding:14px; white-space:nowrap;">
+                    <a href="{% url 'class_update' item.id %}" style="color:#ffd166; text-decoration:none;">
+                        Tahrirlash
+                    </a>
+                    |
+                    <a href="{% url 'class_delete' item.id %}" style="color:#ff6b6b; text-decoration:none;">
+                        O‘chirish
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="padding:25px; color:#b9c7bf;">
+                    Sinf topilmadi.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if page_obj.has_other_pages %}
+<div style="margin-top:25px; display:flex; gap:10px; align-items:center;">
+
+    {% if page_obj.has_previous %}
+        <a class="btn" href="?q={{ query }}&page={{ page_obj.previous_page_number }}">
+            Oldingi
+        </a>
+    {% endif %}
+
+    <span style="color:#b9c7bf;">
+        Sahifa {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+    </span>
+
+    {% if page_obj.has_next %}
+        <a class="btn" href="?q={{ query }}&page={{ page_obj.next_page_number }}">
+            Keyingi
+        </a>
+    {% endif %}
+
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_subtitle %}Ota-ona ma’lumotlari va farzandlarini biriktirish{% endblock %}
+
+{% block content %}
+
+<form method="post" style="margin-top:25px; max-width:950px;">
+    {% csrf_token %}
+
+    <div class="card">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+            <input name="full_name" placeholder="Ota-ona F.I.Sh" required value="{{ parent.full_name|default:'' }}">
+            <input name="phone" placeholder="Telefon" required value="{{ parent.phone|default:'' }}">
+            <input name="username" placeholder="Login username" value="{{ parent.user.username|default:'' }}">
+            <input name="password" type="password" placeholder="Parol {% if parent %}(bo‘sh qoldirilsa o‘zgarmaydi){% endif %}">
+        </div>
+    </div>
+
+    <div class="card" style="margin-top:25px;">
+        <h3 style="color:#49ff9a; margin-top:0;">Farzandlari</h3>
+
+        <select id="classFilter" style="margin-bottom:15px; width:320px;">
+            <option value="">Barcha sinflar</option>
+
+            {% for student in students %}
+                {% ifchanged student.school_class.id %}
+                    <option value="{{ student.school_class.id|default:'none' }}">
+                        {{ student.school_class.name|default:"Sinfsiz" }}
+                    </option>
+                {% endifchanged %}
+            {% endfor %}
+        </select>
+
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;">
+            {% for student in students %}
+                <label class="check-card" data-class="{{ student.school_class.id|default:'none' }}">
+                    <input
+                        type="checkbox"
+                        name="students"
+                        value="{{ student.id }}"
+                        {% if parent and student in parent.students.all %}checked{% endif %}
+                    >
+
+                    <b>{{ student.last_name }} {{ student.first_name }}</b>
+                    <br>
+                    <span style="color:#b9c7bf;">
+                        {{ student.school_class.name|default:"Sinfsiz" }}
+                    </span>
+                </label>
+            {% empty %}
+                <p style="color:#b9c7bf;">Hali o‘quvchilar yo‘q.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div style="margin-top:20px;">
+        <label>
+            <input
+                type="checkbox"
+                name="is_active"
+                {% if parent.is_active or not parent %}checked{% endif %}
+            >
+            Faol
+        </label>
+    </div>
+
+    <button type="submit">Saqlash</button>
+    <a href="{% url 'parent_list' %}" class="back">Ortga</a>
+</form>
+
+<script>
+    const classFilter = document.getElementById("classFilter");
+
+    classFilter.addEventListener("change", function () {
+        const selected = this.value;
+        const cards = document.querySelectorAll(".check-card");
+
+        cards.forEach(function (card) {
+            card.style.display =
+                selected === "" || card.dataset.class === selected
+                    ? "block"
+                    : "none";
+        });
+    });
+</script>
+
+<style>
+    input, select {
+        width: 100%;
+        padding: 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(73,255,154,.25);
+        background: #071a11;
+        color: white;
+        box-sizing: border-box;
+    }
+
+    .check-card {
+        display: block;
+        background: #071a11;
+        border: 1px solid rgba(73,255,154,.2);
+        padding: 13px;
+        border-radius: 13px;
+        cursor: pointer;
+    }
+
+    button {
+        margin-top: 18px;
+        padding: 14px 22px;
+        border: none;
+        border-radius: 14px;
+        background: #49ff9a;
+        color: #031008;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .back {
+        margin-left: 10px;
+        color: #49ff9a;
+        text-decoration: none;
+    }
+</style>
+
+{% endblock %}

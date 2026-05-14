@@ -1,0 +1,53 @@
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}O‘quvchilarni Excel’dan import qilish{% endblock %}
+{% block page_subtitle %}Excel fayl orqali o‘quvchilarni tizimga yuklash{% endblock %}
+
+{% block content %}
+<div style="margin-top:25px; max-width:750px; background:#0c1f16; padding:25px; border-radius:22px; border:1px solid rgba(73,255,154,.2);">
+    <p>Excel ustunlari aynan shu tartibda bo‘lsin:</p>
+
+    <pre style="background:#071a11; padding:15px; border-radius:14px; color:#49ff9a;">Familiya | Ism | Sinf | Ota-ona | Telefon | Oylik to‘lov</pre>
+
+    <p style="color:#b9c7bf;">
+        Masalan: Mahmudov | Dilshod | 9-B | Hamza | 943611212 | 250000
+    </p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p style="color:#49ff9a;">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <input type="file" name="excel_file" accept=".xlsx" required>
+
+        <br><br>
+
+        <button type="submit">Import qilish</button>
+        <a href="{% url 'student_list' %}" style="margin-left:10px; color:#49ff9a; text-decoration:none;">Ortga</a>
+    </form>
+</div>
+
+<style>
+    input {
+        padding: 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(73,255,154,.25);
+        background: #071a11;
+        color: white;
+    }
+
+    button {
+        padding: 14px 22px;
+        border: none;
+        border-radius: 14px;
+        background: #49ff9a;
+        color: #031008;
+        font-weight: bold;
+        cursor: pointer;
+    }
+</style>
+{% endblock %}

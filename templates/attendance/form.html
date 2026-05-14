@@ -1,0 +1,91 @@
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}Davomat kiritish{% endblock %}
+{% block page_subtitle %}Sinf va sanani tanlab, o‘quvchilar holatini belgilang{% endblock %}
+
+{% block content %}
+
+<form method="get" style="margin-top:25px; display:flex; gap:10px; flex-wrap:wrap;">
+    <select name="class" required>
+        <option value="">Sinf tanlang</option>
+        {% for cls in classes %}
+            <option value="{{ cls.id }}"
+                {% if selected_class == cls.id|stringformat:"s" %}
+                    selected
+                {% endif %}
+            >
+                {{ cls.name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <input type="date" name="date" value="{{ selected_date }}" required>
+
+    <button type="submit">O‘quvchilarni chiqarish</button>
+</form>
+
+{% if selected_class %}
+<form method="post" style="margin-top:25px;">
+    {% csrf_token %}
+
+    <input type="hidden" name="class" value="{{ selected_class }}">
+    <input type="hidden" name="date" value="{{ selected_date }}">
+
+    <div class="card" style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse;">
+            <thead>
+                <tr style="color:#49ff9a; text-align:left;">
+                    <th style="padding:14px;">O‘quvchi</th>
+                    <th style="padding:14px;">Keldi</th>
+                    <th style="padding:14px;">Kelmadi</th>
+                    <th style="padding:14px;">Kechikdi</th>
+                    <th style="padding:14px;">Sababli</th>
+                    <th style="padding:14px;">Izoh</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for student in students %}
+                <tr style="border-top:1px solid rgba(73,255,154,.15);">
+                    <td style="padding:14px; font-weight:bold;">
+                        {{ student.last_name }} {{ student.first_name }}
+                    </td>
+
+                    <td style="padding:14px;">
+                        <input type="radio" name="status_{{ student.id }}" value="present" checked>
+                    </td>
+
+                    <td style="padding:14px;">
+                        <input type="radio" name="status_{{ student.id }}" value="absent">
+                    </td>
+
+                    <td style="padding:14px;">
+                        <input type="radio" name="status_{{ student.id }}" value="late">
+                    </td>
+
+                    <td style="padding:14px;">
+                        <input type="radio" name="status_{{ student.id }}" value="excused">
+                    </td>
+
+                    <td style="padding:14px;">
+                        <input name="note_{{ student.id }}" placeholder="Izoh">
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="padding:25px; color:#b9c7bf;">
+                        Bu sinfda o‘quvchi topilmadi yoki sizda bu sinfga ruxsat yo‘q.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if students %}
+        <button type="submit" style="margin-top:20px;">Davomatni saqlash</button>
+    {% endif %}
+</form>
+{% endif %}
+
+{% endblock %}

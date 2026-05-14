@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Buxoro Gimnaziyasi ERP</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Arial, sans-serif; background: #06130d; color: white; }
+        .layout { display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background: #0b1d14; padding: 24px; border-right: 1px solid rgba(0, 255, 128, 0.18); }
+        .logo { font-size: 22px; font-weight: bold; color: #49ff9a; margin-bottom: 35px; }
+        .menu a { display: block; color: #d7eee1; text-decoration: none; padding: 13px 15px; border-radius: 12px; margin-bottom: 8px; }
+        .menu a:hover, .menu a.active { background: rgba(73, 255, 154, 0.12); color: #49ff9a; }
+        .content { flex: 1; padding: 35px; background: radial-gradient(circle at top right, rgba(73,255,154,.09), transparent 35%), #06130d; }
+        .top { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+        h1 { margin: 0 0 8px; }
+        .muted { color: #b9c7bf; margin: 0; }
+        .logout { color: #49ff9a; text-decoration: none; border: 1px solid rgba(73,255,154,.25); padding: 10px 14px; border-radius: 12px; }
+        .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 30px; }
+        .card { background: #0c1f16; padding: 25px; border-radius: 22px; border: 1px solid rgba(0, 255, 128, 0.18); box-shadow: 0 0 30px rgba(0, 255, 128, 0.06); }
+        .card h2 { margin: 0; color: #49ff9a; font-size: 32px; }
+        .card p { color: #b9c7bf; margin-bottom: 0; }
+        @media (max-width: 900px) { .layout { flex-direction: column; } .sidebar { width: 100%; } .cards { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 560px) { .cards { grid-template-columns: 1fr; } .top { align-items: flex-start; flex-direction: column; } }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="logo">Buxoro ERP</div>
+            <nav class="menu">
+                <a class="active" href="{% url 'dashboard' %}">Dashboard</a>
+                <a href="#">O‘quvchilar</a>
+                <a href="#">Ustozlar</a>
+                <a href="#">Guruhlar</a>
+                <a href="#">Davomat</a>
+                <a href="#">To‘lovlar</a>
+                <a href="#">Hisobotlar</a>
+            </nav>
+        </aside>
+        <main class="content">
+            <div class="top">
+                <div>
+                    <h1>Dashboard</h1>
+                    <p class="muted">Xush kelibsiz, {{ request.user.username }}</p>
+                </div>
+                <a class="logout" href="{% url 'logout' %}">Chiqish</a>
+            </div>
+            <div class="cards">
+                <div class="card"><h2>0</h2><p>O‘quvchilar</p></div>
+                <div class="card"><h2>0</h2><p>Ustozlar</p></div>
+                <div class="card"><h2>0</h2><p>Guruhlar</p></div>
+                <div class="card"><h2>0</h2><p>Bugungi davomat</p></div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

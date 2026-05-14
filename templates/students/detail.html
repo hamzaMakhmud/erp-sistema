@@ -1,0 +1,148 @@
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}{{ student.last_name }} {{ student.first_name }}{% endblock %}
+{% block page_subtitle %}O‘quvchi profili, natijalari va davomat statistikasi{% endblock %}
+
+{% block content %}
+
+<div class="cards" style="margin-top:25px;">
+    <div class="card">
+        <h2>{{ student.school_class.name|default:"-" }}</h2>
+        <p>Sinf</p>
+    </div>
+
+    <div class="card">
+        <h2>{{ total_results }}</h2>
+        <p>Natijalar soni</p>
+    </div>
+
+    <div class="card">
+        <h2>{{ average_percentage }}%</h2>
+        <p>O‘rtacha natija</p>
+    </div>
+
+    <div class="card">
+        <h2>{{ highest_percentage }}%</h2>
+        <p>Eng yuqori natija</p>
+    </div>
+</div>
+
+<div class="cards" style="margin-top:25px;">
+    <div class="card">
+        <h2>{{ present_count }}</h2>
+        <p>Keldi</p>
+    </div>
+
+    <div class="card">
+        <h2>{{ absent_count }}</h2>
+        <p>Kelmadi</p>
+    </div>
+
+    <div class="card">
+        <h2>{{ late_count }}</h2>
+        <p>Kechikdi</p>
+    </div>
+
+    <div class="card">
+        <h2>{{ excused_count }}</h2>
+        <p>Sababli</p>
+    </div>
+</div>
+
+<div style="
+    margin-top:25px;
+    background:#0c1f16;
+    padding:28px;
+    border-radius:22px;
+    border:1px solid rgba(73,255,154,.2);
+">
+
+    <h2 style="color:#49ff9a; margin-top:0;">Asosiy ma’lumotlar</h2>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px;">
+        <p><b>Familiya:</b> {{ student.last_name }}</p>
+        <p><b>Ism:</b> {{ student.first_name }}</p>
+
+        <p><b>Guruh:</b> {{ student.group_name|default:"-" }}</p>
+        <p><b>Sinf:</b> {{ student.school_class.name|default:"-" }}</p>
+
+        <p><b>Tug‘ilgan sana:</b> {{ student.birth_date|default:"-" }}</p>
+        <p><b>Status:</b> {{ student.get_status_display }}</p>
+
+        <p><b>Ota-ona:</b> {{ student.parent_full_name|default:"-" }}</p>
+        <p><b>Telefon:</b> {{ student.parent_phone|default:"-" }}</p>
+
+        <p><b>Manzil:</b> {{ student.address|default:"-" }}</p>
+    </div>
+
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:25px; margin-top:25px;">
+
+    <div class="card">
+        <h2 style="color:#49ff9a; margin-top:0;">Oxirgi natijalar</h2>
+
+        {% for result in latest_results %}
+            <div style="padding:12px 0; border-top:1px solid rgba(73,255,154,.12);">
+                <b>{{ result.exam.subject.name }}</b>
+                <br>
+                <span style="color:#b9c7bf;">
+                    {{ result.exam.get_month_display }} {{ result.exam.year }}
+                </span>
+                <br>
+                Ball: <b>{{ result.calculated_score }}</b>
+                |
+                Foiz:
+                {% if result.percentage >= 85 %}
+                    <b style="color:#49ff9a;">{{ result.percentage }}%</b>
+                {% elif result.percentage >= 70 %}
+                    <b style="color:#ffd166;">{{ result.percentage }}%</b>
+                {% else %}
+                    <b style="color:#ff6b6b;">{{ result.percentage }}%</b>
+                {% endif %}
+            </div>
+        {% empty %}
+            <p style="color:#b9c7bf;">Natija hali kiritilmagan.</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h2 style="color:#49ff9a; margin-top:0;">Oxirgi davomatlar</h2>
+
+        {% for attendance in latest_attendances %}
+            <div style="padding:12px 0; border-top:1px solid rgba(73,255,154,.12);">
+                <b>{{ attendance.date }}</b>
+                <br>
+
+                {% if attendance.status == "present" %}
+                    <span style="color:#49ff9a;">Keldi</span>
+                {% elif attendance.status == "late" %}
+                    <span style="color:#ffd166;">Kechikdi</span>
+                {% elif attendance.status == "excused" %}
+                    <span style="color:#61a5ff;">Sababli</span>
+                {% else %}
+                    <span style="color:#ff6b6b;">Kelmadi</span>
+                {% endif %}
+
+                {% if attendance.note %}
+                    <br>
+                    <small style="color:#b9c7bf;">{{ attendance.note }}</small>
+                {% endif %}
+            </div>
+        {% empty %}
+            <p style="color:#b9c7bf;">Davomat hali kiritilmagan.</p>
+        {% endfor %}
+    </div>
+
+</div>
+
+<div style="margin-top:25px;">
+    <a href="{% url 'student_update' student.id %}" class="add-btn">Tahrirlash</a>
+
+    <a href="{% url 'student_list' %}"
+       style="margin-left:10px; color:#49ff9a; text-decoration:none;">
+        Ortga
+    </a>
+</div>
+
+{% endblock %}

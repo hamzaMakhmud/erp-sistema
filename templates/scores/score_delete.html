@@ -1,0 +1,24 @@
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}Natijani o‘chirish{% endblock %}
+{% block page_subtitle %}Bu amalni ortga qaytarib bo‘lmaydi{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-top:25px; max-width:650px; border:1px solid rgba(255,100,100,.35);">
+    <h2 style="color:#ff6b6b;">
+        {{ score_obj.student.last_name }} {{ score_obj.student.first_name }}
+    </h2>
+
+    <p>
+        <b>Fan:</b> {{ score_obj.exam.subject.name }} <br>
+        <b>Oy/Yil:</b> {{ score_obj.exam.get_month_display }} / {{ score_obj.exam.year }} <br>
+        <b>Foiz:</b> {{ score_obj.percentage }}%
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" style="background:#ff5c5c; color:white;">Ha, o‘chirish</button>
+        <a href="{% url 'score_list' %}" style="margin-left:10px; color:#49ff9a; text-decoration:none;">Bekor qilish</a>
+    </form>
+</div>
+{% endblock %}

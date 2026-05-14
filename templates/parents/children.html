@@ -1,0 +1,83 @@
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}Farzandim{% endblock %}
+{% block page_subtitle %}Farzandingiz natijalari va davomat ma’lumotlari{% endblock %}
+
+{% block content %}
+
+{% for item in children_data %}
+<div style="
+    margin-top:25px;
+    background:#0c1f16;
+    padding:25px;
+    border-radius:22px;
+    border:1px solid rgba(73,255,154,.2);
+">
+
+    <h2 style="color:#49ff9a;">
+        {{ item.child.last_name }} {{ item.child.first_name }}
+    </h2>
+
+    <p style="color:#b9c7bf;">
+        Sinf: {{ item.child.school_class.name|default:"-" }}
+    </p>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:25px; margin-top:25px;">
+
+        <div>
+            <h3 style="color:#49ff9a;">Natijalar</h3>
+
+            {% for result in item.results %}
+                <div style="padding:12px 0; border-top:1px solid rgba(73,255,154,.12);">
+                    <b>{{ result.exam.subject.name }}</b>
+                    <br>
+                    <span style="color:#b9c7bf;">
+                        {{ result.exam.get_month_display }} {{ result.exam.year }}
+                    </span>
+                    <br>
+                    <span>
+                        Ball: <b>{{ result.calculated_score }}</b>
+                        |
+                        Foiz: <b>{{ result.percentage }}%</b>
+                    </span>
+                </div>
+            {% empty %}
+                <p style="color:#b9c7bf;">Natija hali kiritilmagan.</p>
+            {% endfor %}
+        </div>
+
+        <div>
+            <h3 style="color:#49ff9a;">Oxirgi davomatlar</h3>
+
+            {% for attendance in item.attendances %}
+                <div style="padding:12px 0; border-top:1px solid rgba(73,255,154,.12);">
+                    <b>{{ attendance.date }}</b>
+                    <br>
+                    <span>
+                        {{ attendance.get_status_display }}
+                    </span>
+
+                    {% if attendance.note %}
+                        <br>
+                        <small style="color:#b9c7bf;">
+                            {{ attendance.note }}
+                        </small>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p style="color:#b9c7bf;">Davomat hali kiritilmagan.</p>
+            {% endfor %}
+        </div>
+
+    </div>
+
+</div>
+{% empty %}
+
+<p style="margin-top:25px; color:#b9c7bf;">
+    Sizga hali farzand biriktirilmagan.
+</p>
+
+{% endfor %}
+
+{% endblock %}

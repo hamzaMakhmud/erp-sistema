@@ -1,0 +1,58 @@
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_subtitle %}Fan ma’lumotlarini kiriting{% endblock %}
+
+{% block content %}
+<form method="post" style="margin-top:25px; max-width:750px;">
+    {% csrf_token %}
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+        <input name="name" placeholder="Fan nomi" required value="{{ subject.name|default:'' }}">
+        <input name="code" placeholder="Kod: MATH, ENG..." value="{{ subject.code|default:'' }}">
+
+        <input name="max_score" type="number" placeholder="Maksimal ball" value="{{ subject.max_score|default:'100' }}">
+        <input name="default_question_score" type="number" step="0.01" placeholder="1 savol bali" value="{{ subject.default_question_score|default:'4' }}">
+
+        <input name="color" type="text" placeholder="Rang: #49ff9a" value="{{ subject.color|default:'#49ff9a' }}">
+    </div>
+
+    <div style="margin-top:15px;">
+        <label>
+            <input type="checkbox" name="is_active" {% if subject.is_active or not subject %}checked{% endif %}>
+            Faol fan
+        </label>
+    </div>
+
+    <button type="submit">Saqlash</button>
+    <a href="{% url 'subject_list' %}" class="back">Ortga</a>
+</form>
+
+<style>
+    input {
+        padding: 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(73,255,154,.25);
+        background: #071a11;
+        color: white;
+        box-sizing: border-box;
+    }
+
+    button {
+        margin-top: 18px;
+        padding: 14px 22px;
+        border: none;
+        border-radius: 14px;
+        background: #49ff9a;
+        color: #031008;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .back {
+        margin-left: 10px;
+        color: #49ff9a;
+        text-decoration: none;
+    }
+</style>
+{% endblock %}

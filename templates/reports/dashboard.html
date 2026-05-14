@@ -1,0 +1,120 @@
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}Hisobotlar{% endblock %}
+{% block page_subtitle %}Maktab bo‘yicha umumiy natijalar va tahlillar{% endblock %}
+
+{% block content %}
+
+<div class="cards">
+    <div class="card"><h2>{{ students_count }}</h2><p>O‘quvchilar</p></div>
+    <div class="card"><h2>{{ teachers_count }}</h2><p>Ustozlar</p></div>
+    <div class="card"><h2>{{ classes_count }}</h2><p>Sinflar</p></div>
+    <div class="card"><h2>{{ average_percentage }}%</h2><p>O‘rtacha natija</p></div>
+</div>
+
+<h2 style="margin-top:40px;">Davomat statistikasi</h2>
+
+<div class="cards">
+    <div class="card"><h2>{{ attendance_present }}</h2><p>Keldi</p></div>
+    <div class="card"><h2>{{ attendance_absent }}</h2><p>Kelmadi</p></div>
+    <div class="card"><h2>{{ attendance_late }}</h2><p>Kechikdi</p></div>
+    <div class="card"><h2>{{ attendance_excused }}</h2><p>Sababli</p></div>
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:25px; margin-top:35px;">
+    <div class="card">
+        <h2 style="color:#49ff9a;">TOP 5 o‘quvchi</h2>
+
+        {% for item in top_students %}
+            <div style="padding:14px 0; border-top:1px solid rgba(73,255,154,.12);">
+                <b>{{ forloop.counter }}. {{ item.student.last_name }} {{ item.student.first_name }}</b><br>
+                <span style="color:#b9c7bf;">
+                    {{ item.student.school_class.name|default:"-" }} — {{ item.average }}%
+                </span>
+            </div>
+        {% empty %}
+            <p style="color:#b9c7bf;">Hali natijalar yo‘q.</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h2 style="color:#ff8a8a;">Past natijalar</h2>
+
+        {% for item in low_students %}
+            <div style="padding:14px 0; border-top:1px solid rgba(255,100,100,.12);">
+                <b>{{ item.student.last_name }} {{ item.student.first_name }}</b><br>
+                <span style="color:#b9c7bf;">
+                    {{ item.student.school_class.name|default:"-" }} — {{ item.average }}%
+                </span>
+            </div>
+        {% empty %}
+            <p style="color:#b9c7bf;">Hali natijalar yo‘q.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<h2 style="margin-top:35px;">Sinflar reytingi</h2>
+
+<table style="width:100%; margin-top:15px; border-collapse:collapse;">
+    <thead>
+        <tr style="color:#49ff9a; text-align:left;">
+            <th style="padding:14px;">Sinf</th>
+            <th style="padding:14px;">O‘quvchilar soni</th>
+            <th style="padding:14px;">O‘rtacha natija</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for item in class_stats %}
+        <tr style="border-top:1px solid rgba(73,255,154,.15);">
+            <td style="padding:14px;">{{ item.class.name }}</td>
+            <td style="padding:14px;">{{ item.students_count }}</td>
+            <td style="padding:14px; color:#49ff9a; font-weight:bold;">{{ item.average }}%</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3" style="padding:25px; color:#b9c7bf;">Sinflar topilmadi.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2 style="margin-top:40px;">Fanlar bo‘yicha tahlil</h2>
+
+<table style="width:100%; margin-top:20px; border-collapse:collapse;">
+    <thead>
+        <tr style="color:#49ff9a; text-align:left;">
+            <th style="padding:14px;">O‘rin</th>
+            <th style="padding:14px;">Fan</th>
+            <th style="padding:14px;">Natijalar soni</th>
+            <th style="padding:14px;">O‘rtacha foiz</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for item in subject_stats %}
+        <tr style="border-top:1px solid rgba(73,255,154,.15);">
+            <td style="padding:14px;">{{ forloop.counter }}</td>
+            <td style="padding:14px;">{{ item.subject.name }}</td>
+            <td style="padding:14px;">{{ item.results_count }}</td>
+            <td style="padding:14px; font-weight:bold;">
+                {% if item.average >= 85 %}
+                    <span style="color:#49ff9a;">{{ item.average }}%</span>
+                {% elif item.average >= 70 %}
+                    <span style="color:#ffd166;">{{ item.average }}%</span>
+                {% else %}
+                    <span style="color:#ff6b6b;">{{ item.average }}%</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4" style="padding:25px; color:#b9c7bf;">
+                Fanlar bo‘yicha natijalar topilmadi.
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

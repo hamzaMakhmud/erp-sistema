@@ -1,0 +1,17 @@
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}Ota-onani o‘chirish{% endblock %}
+{% block page_subtitle %}Bu amalni ortga qaytarib bo‘lmaydi{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-top:25px; max-width:650px; border:1px solid rgba(255,100,100,.35);">
+    <h2 style="color:#ff6b6b;">{{ parent.full_name }}</h2>
+    <p>Haqiqatan ham shu ota-onani o‘chirmoqchimisiz?</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" style="background:#ff5c5c; color:white;">Ha, o‘chirish</button>
+        <a href="{% url 'parent_detail' parent.id %}" style="margin-left:10px; color:#49ff9a; text-decoration:none;">Bekor qilish</a>
+    </form>
+</div>
+{% endblock %}

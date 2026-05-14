@@ -1,0 +1,133 @@
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}Fanlar{% endblock %}
+{% block page_subtitle %}Ball qo‘yiladigan yo‘nalishlar{% endblock %}
+
+{% block content %}
+
+<div class="cards" style="margin-top:25px;">
+    <div class="card">
+        <h2>{{ subjects|length }}</h2>
+        <p>Jami fanlar</p>
+    </div>
+
+    <div class="card">
+        <h2>
+            {% with count=0 %}
+                {{ subjects|length }}
+            {% endwith %}
+        </h2>
+        <p>Ro‘yxatdagi fanlar</p>
+    </div>
+</div>
+
+<div style="margin-top:25px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+
+    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <a href="{% url 'subject_seed' %}" class="btn-secondary">
+            Asosiy fanlarni yaratish
+        </a>
+
+        <a href="{% url 'subject_create' %}" class="btn-primary">
+            + Fan qo‘shish
+        </a>
+    </div>
+
+</div>
+
+<div class="card" style="margin-top:25px; overflow-x:auto;">
+
+    <table style="width:100%; border-collapse:collapse;">
+        <thead>
+            <tr style="color:#49ff9a; text-align:left;">
+                <th style="padding:14px;">Fan</th>
+                <th style="padding:14px;">Kod</th>
+                <th style="padding:14px;">Maksimal ball</th>
+                <th style="padding:14px;">1 savol bali</th>
+                <th style="padding:14px;">Holat</th>
+                <th style="padding:14px;">Amallar</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for subject in subjects %}
+            <tr style="border-top:1px solid rgba(73,255,154,.15);">
+                <td style="padding:14px; font-weight:bold;">
+                    <span style="
+                        display:inline-block;
+                        width:10px;
+                        height:10px;
+                        border-radius:50%;
+                        background:{{ subject.color }};
+                        margin-right:8px;
+                    "></span>
+                    {{ subject.name }}
+                </td>
+
+                <td style="padding:14px;">
+                    {{ subject.code|default:"-" }}
+                </td>
+
+                <td style="padding:14px;">
+                    {{ subject.max_score }}
+                </td>
+
+                <td style="padding:14px;">
+                    {{ subject.default_question_score }}
+                </td>
+
+                <td style="padding:14px;">
+                    {% if subject.is_active %}
+                        <span style="color:#49ff9a; font-weight:bold;">Faol</span>
+                    {% else %}
+                        <span style="color:#ff6b6b; font-weight:bold;">Nofaol</span>
+                    {% endif %}
+                </td>
+
+                <td style="padding:14px; white-space:nowrap;">
+                    <a href="{% url 'subject_update' subject.id %}" style="color:#ffd166; text-decoration:none;">
+                        Tahrirlash
+                    </a>
+                    |
+                    <a href="{% url 'subject_delete' subject.id %}" style="color:#ff6b6b; text-decoration:none;">
+                        O‘chirish
+                    </a>
+                </td>
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="6" style="padding:25px; color:#b9c7bf;">
+                    Hali fanlar yo‘q.
+                </td>
+            </tr>
+
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+<style>
+    .btn-primary {
+        background:#49ff9a;
+        color:#031008;
+        padding:14px 20px;
+        border-radius:14px;
+        text-decoration:none;
+        font-weight:bold;
+    }
+
+    .btn-secondary {
+        background:#0c1f16;
+        color:#49ff9a;
+        padding:14px 20px;
+        border-radius:14px;
+        text-decoration:none;
+        font-weight:bold;
+        border:1px solid rgba(73,255,154,.35);
+    }
+</style>
+
+{% endblock %}

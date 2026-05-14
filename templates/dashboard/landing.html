@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buxoro Gimnaziyasi</title>
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #02140d;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, rgba(73,255,154,.12), transparent 70%);
+            top: -250px;
+            right: -200px;
+            z-index: -1;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(73,255,154,.08), transparent 70%);
+            bottom: -250px;
+            left: -200px;
+            z-index: -1;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1300px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+            background: rgba(2,20,13,.78);
+        }
+
+        .logo {
+            font-size: 34px;
+            font-weight: 700;
+            color: #49ff9a;
+        }
+
+        .menu {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+        }
+
+        .menu a {
+            color: white;
+            opacity: .9;
+            position: relative;
+            transition: .2s;
+        }
+
+        .menu a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -6px;
+            width: 0%;
+            height: 2px;
+            background: #49ff9a;
+            transition: .2s;
+        }
+
+        .menu a:hover {
+            color: #49ff9a;
+        }
+
+        .menu a:hover::after {
+            width: 100%;
+        }
+
+        .login-btn {
+            background: linear-gradient(135deg, #49ff9a, #9dffcb);
+            color: #02140d !important;
+            padding: 12px 28px;
+            border-radius: 14px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .login-btn::after {
+            display: none;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px rgba(73,255,154,.25);
+        }
+
+        .hero {
+            min-height: 85vh;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 60px;
+        }
+
+        .hero-left {
+            flex: 1;
+        }
+
+        .hero-left h1 {
+            font-size: 72px;
+            line-height: 1.1;
+            margin-bottom: 25px;
+        }
+
+        .hero-left h1 span {
+            background: linear-gradient(90deg, #49ff9a, #9dffcb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-left p {
+            font-size: 20px;
+            color: #b8c8c0;
+            line-height: 1.8;
+            max-width: 650px;
+        }
+
+        .hero-buttons {
+            margin-top: 35px;
+            display: flex;
+            gap: 20px;
+        }
+
+        .primary-btn {
+            background: linear-gradient(135deg, #49ff9a, #9dffcb);
+            color: #02140d;
+            padding: 16px 34px;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 18px;
+            transition: .2s;
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 30px rgba(73,255,154,.25);
+        }
+
+        .secondary-btn {
+            border: 1px solid rgba(73,255,154,.3);
+            color: #49ff9a;
+            padding: 16px 34px;
+            border-radius: 16px;
+            font-size: 18px;
+            transition: .2s;
+        }
+
+        .secondary-btn:hover {
+            background: rgba(73,255,154,.08);
+            transform: translateY(-3px);
+        }
+
+        .hero-right {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+        }
+
+        .glass-card {
+            width: 480px;
+            background: rgba(7,31,22,.95);
+            border: 1px solid rgba(73,255,154,.2);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 0 40px rgba(73,255,154,.08);
+            transition: .3s;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 0 55px rgba(73,255,154,.12);
+        }
+
+        .glass-card h2 {
+            color: #49ff9a;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-top: 30px;
+        }
+
+        .stat-box {
+            background: #071a11;
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(73,255,154,.15);
+            transition: .25s;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-4px);
+            border-color: rgba(73,255,154,.35);
+        }
+
+        .stat-box h3 {
+            color: #49ff9a;
+            font-size: 38px;
+            margin-bottom: 10px;
+        }
+
+        .section {
+            padding: 100px 0;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 48px;
+            margin-bottom: 18px;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: #b8c8c0;
+            max-width: 800px;
+            margin: auto;
+            line-height: 1.8;
+        }
+
+        .features {
+            margin-top: 60px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .feature {
+            background: #071a11;
+            padding: 35px;
+            border-radius: 26px;
+            border: 1px solid rgba(73,255,154,.15);
+            transition: .25s;
+        }
+
+        .feature:hover {
+            transform: translateY(-5px);
+            border-color: rgba(73,255,154,.35);
+        }
+
+        .feature h3 {
+            color: #49ff9a;
+            margin-bottom: 18px;
+            font-size: 24px;
+        }
+
+        .feature p {
+            color: #b8c8c0;
+            line-height: 1.8;
+        }
+
+        footer {
+            border-top: 1px solid rgba(73,255,154,.1);
+            padding: 45px 0;
+            text-align: center;
+            color: #8fa79a;
+            margin-top: 80px;
+            background: #04110c;
+        }
+
+        footer h2 {
+            color: #49ff9a;
+            margin-bottom: 10px;
+        }
+
+        footer p {
+            margin-bottom: 10px;
+        }
+
+        @media(max-width: 1000px) {
+            header {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .menu {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .hero {
+                flex-direction: column;
+                text-align: center;
+                padding-top: 50px;
+            }
+
+            .hero-left h1 {
+                font-size: 48px;
+            }
+
+            .hero-left p {
+                margin: auto;
+            }
+
+            .hero-buttons {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            .glass-card {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div class="logo">Buxoro Gimnaziyasi</div>
+
+        <div class="menu">
+            <a href="#about">Maktab haqida</a>
+            <a href="#features">Afzalliklar</a>
+            <a href="#system">Tizim</a>
+            <a href="#footer">Aloqa</a>
+            <a href="/login/" class="login-btn">Tizimga kirish</a>
+        </div>
+    </header>
+
+    <section class="hero" id="about">
+
+        <div class="hero-left">
+            <h1>
+                Ta’lim va tarbiya <br>
+                birlashgan <span>dargoh</span>
+            </h1>
+
+            <p>
+                Buxoro Gimnaziyasi — zamonaviy ta’lim, kuchli nazorat tizimi,
+                malakali ustozlar va natijaga yo‘naltirilgan o‘quv muhiti.
+            </p>
+
+            <div class="hero-buttons">
+                <a href="/login/" class="primary-btn">ERP tizimiga kirish</a>
+                <a href="#features" class="secondary-btn">Afzalliklarni ko‘rish</a>
+            </div>
+        </div>
+
+        <div class="hero-right" id="system">
+            <div class="glass-card">
+                <h2>BG sistemasi</h2>
+
+                <p style="color:#b8c8c0; line-height:1.8;">
+                    O‘quvchilar nazorati, reyting, davomat,
+                    ota-ona monitoringi, hisobot va boshqaruv tizimi.
+                </p>
+
+                <div class="stats">
+                    <div class="stat-box">
+                        <h3>1000+</h3>
+                        <p>O‘quvchilar</p>
+                    </div>
+
+                    <div class="stat-box">
+                        <h3>50+</h3>
+                        <p>Ustozlar</p>
+                    </div>
+
+                    <div class="stat-box">
+                        <h3>24/7</h3>
+                        <p>Nazorat</p>
+                    </div>
+
+                    <div class="stat-box">
+                        <h3>ERP</h3>
+                        <p>Boshqaruv</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+</div>
+
+<section class="section" id="features">
+    <div class="container">
+        <h2 class="section-title">Nega aynan biz?</h2>
+
+        <p class="section-subtitle">
+            Biz faqat bilim emas, tarbiya, nazorat va natijaga ham katta e’tibor beramiz.
+            Har bir o‘quvchining rivoji tizimli kuzatiladi.
+        </p>
+
+        <div class="features">
+            <div class="feature">
+                <h3>Kuchli nazorat</h3>
+                <p>
+                    Ota-onalar farzandining natijalari, davomat holati
+                    va umumiy rivojlanishini online kuzata oladi.
+                </p>
+            </div>
+
+            <div class="feature">
+                <h3>Professional ustozlar</h3>
+                <p>
+                    Tajribali, mas’uliyatli va zamonaviy metodikaga ega
+                    pedagoglar jamoasi bilan sifatli ta’lim.
+                </p>
+            </div>
+
+            <div class="feature">
+                <h3>Zamonaviy ERP</h3>
+                <p>
+                    Davomat, reyting, fanlar, natijalar va hisobotlar
+                    yagona boshqaruv tizimida jamlanadi.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer id="footer">
+    <div class="container">
+        <h2>BG sistemasi</h2>
+        <p>Zamonaviy maktab ERP boshqaruv platformasi</p>
+        <p>© 2026 Buxoro Gimnaziyasi ERP. Barcha huquqlar himoyalangan.</p>
+    </div>
+</footer>
+
+</body>
+</html>

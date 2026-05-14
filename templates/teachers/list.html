@@ -1,0 +1,205 @@
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}Ustozlar{% endblock %}
+{% block page_subtitle %}Maktab ustozlari ro‘yxati{% endblock %}
+
+{% block content %}
+
+<div class="cards" style="margin-top:25px;">
+    <div class="card">
+        <h2>{{ total_teachers }}</h2>
+        <p>Jami ustozlar</p>
+    </div>
+
+    <div class="card">
+        <h2>{{ active_teachers }}</h2>
+        <p>Faol ustozlar</p>
+    </div>
+
+    <div class="card">
+        <h2>{{ inactive_teachers }}</h2>
+        <p>Nofaol ustozlar</p>
+    </div>
+
+    <div class="card">
+        <h2>{{ class_teachers }}</h2>
+        <p>Sinf rahbarlar</p>
+    </div>
+</div>
+
+<div style="margin-top:25px; display:flex; justify-content:space-between; gap:15px; align-items:flex-start; flex-wrap:wrap;">
+
+    <form method="get" style="display:flex; gap:12px; flex-wrap:wrap; flex:1;">
+
+        <input
+            type="text"
+            name="q"
+            value="{{ query }}"
+            placeholder="Ism, familiya, telefon, fan yoki sinf..."
+            style="min-width:260px; flex:1;"
+        >
+
+        <select name="subject_id" style="min-width:170px;">
+            <option value="">Barcha fanlar</option>
+
+            {% for subject in subjects %}
+                <option value="{{ subject.id }}"
+                    {% if subject_id|stringformat:"s" == subject.id|stringformat:"s" %}
+                        selected
+                    {% endif %}
+                >
+                    {{ subject.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="class_id" style="min-width:170px;">
+            <option value="">Barcha sinflar</option>
+
+            {% for school_class in classes %}
+                <option value="{{ school_class.id }}"
+                    {% if class_id|stringformat:"s" == school_class.id|stringformat:"s" %}
+                        selected
+                    {% endif %}
+                >
+                    {{ school_class.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="status" style="min-width:150px;">
+            <option value="">Barcha holatlar</option>
+            <option value="active" {% if status == "active" %}selected{% endif %}>Faol</option>
+            <option value="inactive" {% if status == "inactive" %}selected{% endif %}>Nofaol</option>
+        </select>
+
+        <button type="submit">Filter</button>
+
+        <a href="{% url 'teacher_list' %}"
+           class="btn"
+           style="background:#0c1f16; color:#49ff9a; border:1px solid rgba(73,255,154,.25);">
+            Tozalash
+        </a>
+
+    </form>
+
+    <a href="{% url 'teacher_create' %}"
+       style="background:#49ff9a; color:#031008; padding:14px 20px; border-radius:14px; text-decoration:none; font-weight:bold;">
+        + Ustoz qo‘shish
+    </a>
+
+</div>
+
+<div class="card" style="margin-top:25px; overflow-x:auto;">
+    <table style="width:100%; border-collapse:collapse;">
+        <thead>
+            <tr style="color:#49ff9a; text-align:left;">
+                <th style="padding:14px;">F.I.Sh</th>
+                <th style="padding:14px;">Fanlar</th>
+                <th style="padding:14px;">Sinflar</th>
+                <th style="padding:14px;">Telefon</th>
+                <th style="padding:14px;">Holat</th>
+                <th style="padding:14px;">Amallar</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for teacher in teachers %}
+            <tr style="border-top:1px solid rgba(73,255,154,.15);">
+                <td style="padding:14px;">
+                    <a href="{% url 'teacher_detail' teacher.id %}" style="color:white; text-decoration:none; font-weight:bold;">
+                        {{ teacher.last_name }} {{ teacher.first_name }}
+                    </a>
+                    {% if teacher.is_class_teacher %}
+                        <br>
+                        <small style="color:#ffd166;">Sinf rahbar</small>
+                    {% endif %}
+                </td>
+
+                <td style="padding:14px;">
+                    {% for subject in teacher.subjects.all %}
+                        <span style="
+                            display:inline-block;
+                            margin:3px;
+                            padding:5px 9px;
+                            border-radius:999px;
+                            background:rgba(73,255,154,.12);
+                        ">
+                            {{ subject.name }}
+                        </span>
+                    {% empty %}
+                        <span style="color:#b9c7bf;">-</span>
+                    {% endfor %}
+                </td>
+
+                <td style="padding:14px;">
+                    {% for class in teacher.classes.all %}
+                        <span style="
+                            display:inline-block;
+                            margin:3px;
+                            padding:5px 9px;
+                            border-radius:999px;
+                            background:rgba(255,209,102,.12);
+                        ">
+                            {{ class.name }}
+                        </span>
+                    {% empty %}
+                        <span style="color:#b9c7bf;">-</span>
+                    {% endfor %}
+                </td>
+
+                <td style="padding:14px;">{{ teacher.phone|default:"-" }}</td>
+
+                <td style="padding:14px;">
+                    {% if teacher.is_active %}
+                        <span style="color:#49ff9a; font-weight:bold;">Faol</span>
+                    {% else %}
+                        <span style="color:#ff6b6b; font-weight:bold;">Nofaol</span>
+                    {% endif %}
+                </td>
+
+                <td style="padding:14px; white-space:nowrap;">
+                    <a href="{% url 'teacher_detail' teacher.id %}" style="color:#49ff9a; text-decoration:none;">Ko‘rish</a>
+
+                    {% if request.user.role == "admin" or request.user.role == "director" %}
+                        |
+                        <a href="{% url 'teacher_update' teacher.id %}" style="color:#ffd166; text-decoration:none;">Tahrirlash</a>
+                        |
+                        <a href="{% url 'teacher_delete' teacher.id %}" style="color:#ff6b6b; text-decoration:none;">O‘chirish</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="padding:25px; color:#b9c7bf;">
+                    Ustoz topilmadi.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if page_obj.has_other_pages %}
+<div style="margin-top:25px; display:flex; gap:10px; align-items:center;">
+
+    {% if page_obj.has_previous %}
+        <a class="btn" href="?q={{ query }}&subject_id={{ subject_id }}&class_id={{ class_id }}&status={{ status }}&page={{ page_obj.previous_page_number }}">
+            Oldingi
+        </a>
+    {% endif %}
+
+    <span style="color:#b9c7bf;">
+        Sahifa {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+    </span>
+
+    {% if page_obj.has_next %}
+        <a class="btn" href="?q={{ query }}&subject_id={{ subject_id }}&class_id={{ class_id }}&status={{ status }}&page={{ page_obj.next_page_number }}">
+            Keyingi
+        </a>
+    {% endif %}
+
+</div>
+{% endif %}
+
+{% endblock %}

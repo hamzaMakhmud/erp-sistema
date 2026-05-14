@@ -1,0 +1,93 @@
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}{{ teacher.last_name }} {{ teacher.first_name }}{% endblock %}
+{% block page_subtitle %}Ustoz ma’lumotlari{% endblock %}
+
+{% block content %}
+
+<div class="cards" style="margin-top:25px;">
+    <div class="card">
+        <h2>{{ teacher.subjects.count }}</h2>
+        <p>Fanlar</p>
+    </div>
+
+    <div class="card">
+        <h2>{{ teacher.classes.count }}</h2>
+        <p>Sinflar</p>
+    </div>
+
+    <div class="card">
+        <h2>{% if teacher.is_class_teacher %}Ha{% else %}Yo‘q{% endif %}</h2>
+        <p>Sinf rahbar</p>
+    </div>
+
+    <div class="card">
+        <h2>{% if teacher.is_active %}Faol{% else %}Nofaol{% endif %}</h2>
+        <p>Holat</p>
+    </div>
+</div>
+
+<div style="margin-top:25px; max-width:900px; background:#0c1f16; padding:28px; border-radius:22px; border:1px solid rgba(73,255,154,.2);">
+
+    <h2 style="color:#49ff9a; margin-top:0;">Asosiy ma’lumotlar</h2>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px;">
+        <p><b>Familiya:</b> {{ teacher.last_name }}</p>
+        <p><b>Ism:</b> {{ teacher.first_name }}</p>
+
+        <p><b>Telefon:</b> {{ teacher.phone|default:"-" }}</p>
+        <p><b>Login:</b> {% if teacher.user %}{{ teacher.user.username }}{% else %}-{% endif %}</p>
+
+        <p><b>Sinf rahbar:</b> {% if teacher.is_class_teacher %}Ha{% else %}Yo‘q{% endif %}</p>
+        <p><b>Holat:</b> {% if teacher.is_active %}Faol{% else %}Nofaol{% endif %}</p>
+    </div>
+
+    <h3 style="margin-top:28px; color:#49ff9a;">Fanlari</h3>
+
+    {% for subject in teacher.subjects.all %}
+        <span style="
+            display:inline-block;
+            margin:5px;
+            padding:8px 12px;
+            border-radius:999px;
+            background:rgba(73,255,154,.12);
+            border:1px solid rgba(73,255,154,.2);
+        ">
+            {{ subject.name }}
+        </span>
+    {% empty %}
+        <p style="color:#b9c7bf;">Fan biriktirilmagan.</p>
+    {% endfor %}
+
+    <h3 style="margin-top:28px; color:#49ff9a;">Biriktirilgan sinflar</h3>
+
+    {% for class in teacher.classes.all %}
+        <span style="
+            display:inline-block;
+            margin:5px;
+            padding:8px 12px;
+            border-radius:999px;
+            background:rgba(255,209,102,.12);
+            border:1px solid rgba(255,209,102,.2);
+        ">
+            {{ class.name }}
+        </span>
+    {% empty %}
+        <p style="color:#b9c7bf;">Sinf biriktirilmagan.</p>
+    {% endfor %}
+
+    <div style="margin-top:30px;">
+        <a href="{% url 'teacher_update' teacher.id %}" class="add-btn">Tahrirlash</a>
+
+        <a href="{% url 'teacher_delete' teacher.id %}" style="margin-left:10px; color:#ff8a8a; text-decoration:none;">
+            O‘chirish
+        </a>
+
+        <a href="{% url 'teacher_list' %}" style="margin-left:10px; color:#49ff9a; text-decoration:none;">
+            Ortga
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

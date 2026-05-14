@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BG sistemasi | Login</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at top left, rgba(73,255,154,.16), transparent 32%),
+                radial-gradient(circle at bottom right, rgba(73,255,154,.10), transparent 35%),
+                #02140d;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 22px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 430px;
+            background: rgba(7,31,22,.94);
+            border: 1px solid rgba(73,255,154,.22);
+            border-radius: 30px;
+            padding: 42px;
+            box-shadow: 0 0 55px rgba(73,255,154,.10);
+            backdrop-filter: blur(16px);
+        }
+
+        .logo {
+            color: #49ff9a;
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #b8c8c0;
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+
+        .error {
+            background: rgba(255,92,92,.12);
+            border: 1px solid rgba(255,92,92,.35);
+            color: #ffb3b3;
+            padding: 13px;
+            border-radius: 14px;
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-top: 16px;
+            margin-bottom: 7px;
+            color: #d7eee1;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 15px;
+            border: 1px solid rgba(73,255,154,.22);
+            background: #071a11;
+            color: white;
+            outline: none;
+            font-size: 15px;
+        }
+
+        input:focus {
+            border-color: #49ff9a;
+            box-shadow: 0 0 0 4px rgba(73,255,154,.10);
+        }
+
+        button {
+            width: 100%;
+            margin-top: 26px;
+            padding: 15px;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #49ff9a, #9dffcb);
+            color: #031008;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            color: #49ff9a;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-card">
+        <div class="logo">BG sistemasi</div>
+        <p class="subtitle">Maktab ERP boshqaruv tizimiga kirish</p>
+
+        {% if form.errors %}
+            <div class="error">
+                Login yoki parol noto‘g‘ri.
+            </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <label for="id_username">Username</label>
+            {{ form.username }}
+
+            <label for="id_password">Parol</label>
+            {{ form.password }}
+
+            <button type="submit">Tizimga kirish</button>
+        </form>
+
+        <a href="/" class="back">Bosh sahifaga qaytish</a>
+    </div>
+
+</body>
+</html>
