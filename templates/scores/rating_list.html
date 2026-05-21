@@ -1,54 +1,351 @@
 {% extends "dashboard/base.html" %}
 
 {% block page_title %}Reyting{% endblock %}
-{% block page_subtitle %}O‘quvchilarning umumiy natijalari bo‘yicha reyting{% endblock %}
+{% block page_subtitle %}
+O‘quvchilarning umumiy natijalari bo‘yicha reyting
+{% endblock %}
 
 {% block content %}
-<table style="width:100%; margin-top:25px; border-collapse:collapse;">
-    <thead>
-        <tr style="color:#49ff9a; text-align:left;">
-            <th style="padding:14px;">O‘rin</th>
-            <th style="padding:14px;">O‘quvchi</th>
-            <th style="padding:14px;">Sinf</th>
-            <th style="padding:14px;">Natijalar soni</th>
-            <th style="padding:14px;">O‘rtacha foiz</th>
-        </tr>
-    </thead>
 
-    <tbody>
-        {% for item in ratings %}
-        <tr style="border-top:1px solid rgba(73,255,154,.15);">
-            <td style="padding:14px;">{{ forloop.counter }}</td>
+<div class="table-card">
 
-            <td style="padding:14px;">
-                {{ item.student.last_name }} {{ item.student.first_name }}
-            </td>
+    <div class="table-header">
+        <div class="header-left">
+            <div class="icon-box">🏆</div>
 
-            <td style="padding:14px;">
-                {{ item.student.school_class.name|default:"-" }}
-            </td>
+            <div>
+                <h2>Reyting jadvali</h2>
+                <p>O‘quvchilar natijalari va umumiy foizlar</p>
+            </div>
+        </div>
 
-            <td style="padding:14px;">
-                {{ item.results_count }}
-            </td>
+        <div class="header-actions">
+            <a href="{% url 'score_create' %}" class="top-btn">
+                + Natija qo‘shish
+            </a>
+        </div>
+    </div>
 
-            <td style="padding:14px; font-weight:bold;">
-                {% if item.average >= 90 %}
-                    <span style="color:#49ff9a;">{{ item.average }}%</span>
-                {% elif item.average >= 70 %}
-                    <span style="color:#ffd166;">{{ item.average }}%</span>
-                {% else %}
-                    <span style="color:#ff6b6b;">{{ item.average }}%</span>
-                {% endif %}
-            </td>
-        </tr>
-        {% empty %}
-        <tr>
-            <td colspan="5" style="padding:25px; color:#b9c7bf;">
-                Hali reyting uchun natijalar yo‘q.
-            </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+    <div class="table-wrapper">
+        <table class="modern-table">
+
+            <thead>
+                <tr>
+                    <th>O‘rin</th>
+                    <th>O‘quvchi</th>
+                    <th>Sinf</th>
+                    <th>Natijalar</th>
+                    <th>O‘rtacha foiz</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+            {% for item in ratings %}
+
+                <tr>
+
+                    <td>
+                        {% if forloop.counter == 1 %}
+                            <span class="rank gold">🥇 1</span>
+
+                        {% elif forloop.counter == 2 %}
+                            <span class="rank silver">🥈 2</span>
+
+                        {% elif forloop.counter == 3 %}
+                            <span class="rank bronze">🥉 3</span>
+
+                        {% else %}
+                            <span class="rank normal">
+                                {{ forloop.counter }}
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <div class="student-box">
+
+                            <div class="student-avatar">
+                                {{ item.student.first_name|slice:":1" }}
+                            </div>
+
+                            <div>
+                                <div class="student-name">
+                                    {{ item.student.last_name }}
+                                    {{ item.student.first_name }}
+                                </div>
+
+                                <small>
+                                    ID: {{ item.student.id }}
+                                </small>
+                            </div>
+
+                        </div>
+                    </td>
+
+                    <td>
+                        <span class="class-badge">
+                            {{ item.student.school_class.name|default:"-" }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {{ item.results_count }}
+                    </td>
+
+                    <td>
+
+                        {% if item.average_percentage >= 85 %}
+
+                            <span class="percent green">
+                                {{ item.average_percentage }}%
+                            </span>
+
+                        {% elif item.average_percentage >= 70 %}
+
+                            <span class="percent yellow">
+                                {{ item.average_percentage }}%
+                            </span>
+
+                        {% else %}
+
+                            <span class="percent red">
+                                {{ item.average_percentage }}%
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+                    <td colspan="5">
+
+                        <div class="empty-box">
+
+                            <div class="empty-icon">
+                                📋
+                            </div>
+
+                            <h2>
+                                Hali reyting uchun natijalar yo‘q.
+                            </h2>
+
+                            <p>
+                                Natijalar qo‘shilgandan so‘ng
+                                reyting shu yerda ko‘rsatiladi.
+                            </p>
+
+                        </div>
+
+                    </td>
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+<style>
+
+.table-card{
+    margin-top:25px;
+    background:rgba(7,18,35,.92);
+    border:1px solid rgba(148,163,184,.12);
+    border-radius:26px;
+    overflow:hidden;
+    box-shadow:0 0 40px rgba(0,0,0,.35);
+}
+
+.table-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:25px 30px;
+    border-bottom:1px solid rgba(148,163,184,.1);
+}
+
+.header-left{
+    display:flex;
+    align-items:center;
+    gap:18px;
+}
+
+.icon-box{
+    width:65px;
+    height:65px;
+    border-radius:22px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:30px;
+
+    background:rgba(34,197,94,.15);
+    border:1px solid rgba(34,197,94,.35);
+
+    box-shadow:0 0 30px rgba(34,197,94,.18);
+}
+
+.header-left h2{
+    margin:0;
+    font-size:28px;
+}
+
+.header-left p{
+    color:#94a3b8;
+    margin-top:6px;
+}
+
+.top-btn{
+    padding:14px 22px;
+    border-radius:14px;
+    text-decoration:none;
+    font-weight:700;
+
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+    color:white;
+}
+
+.table-wrapper{
+    overflow-x:auto;
+}
+
+.modern-table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.modern-table thead{
+    background:rgba(15,23,42,.55);
+}
+
+.modern-table th{
+    padding:22px;
+    text-align:left;
+    color:#22c55e;
+    font-size:15px;
+}
+
+.modern-table td{
+    padding:22px;
+    border-top:1px solid rgba(148,163,184,.08);
+}
+
+.modern-table tr:hover{
+    background:rgba(255,255,255,.02);
+}
+
+.student-box{
+    display:flex;
+    align-items:center;
+    gap:14px;
+}
+
+.student-avatar{
+    width:45px;
+    height:45px;
+    border-radius:50%;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    background:linear-gradient(135deg,#22c55e,#15803d);
+    color:white;
+    font-weight:bold;
+}
+
+.student-name{
+    font-weight:700;
+}
+
+.class-badge{
+    padding:7px 14px;
+    border-radius:999px;
+
+    background:rgba(59,130,246,.12);
+    color:#60a5fa;
+}
+
+.rank{
+    padding:8px 14px;
+    border-radius:999px;
+    font-weight:700;
+}
+
+.gold{
+    background:rgba(255,215,0,.15);
+    color:#ffd700;
+}
+
+.silver{
+    background:rgba(203,213,225,.12);
+    color:#cbd5e1;
+}
+
+.bronze{
+    background:rgba(180,83,9,.18);
+    color:#f59e0b;
+}
+
+.normal{
+    background:rgba(148,163,184,.12);
+    color:#cbd5e1;
+}
+
+.percent{
+    font-weight:800;
+    font-size:17px;
+}
+
+.green{
+    color:#22c55e;
+}
+
+.yellow{
+    color:#f59e0b;
+}
+
+.red{
+    color:#ef4444;
+}
+
+.empty-box{
+    padding:90px 20px;
+    text-align:center;
+}
+
+.empty-icon{
+    width:90px;
+    height:90px;
+    margin:auto auto 22px;
+
+    border-radius:50%;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    background:rgba(148,163,184,.08);
+
+    font-size:42px;
+}
+
+.empty-box h2{
+    margin-bottom:12px;
+}
+
+.empty-box p{
+    color:#94a3b8;
+}
+
+</style>
+
 {% endblock %}

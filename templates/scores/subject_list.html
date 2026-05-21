@@ -1,133 +1,115 @@
 {% extends "dashboard/base.html" %}
 
+{% block title %}Fanlar{% endblock %}
 {% block page_title %}Fanlar{% endblock %}
 {% block page_subtitle %}Ball qo‘yiladigan yo‘nalishlar{% endblock %}
 
 {% block content %}
 
-<div class="cards" style="margin-top:25px;">
-    <div class="card">
-        <h2>{{ subjects|length }}</h2>
-        <p>Jami fanlar</p>
+<div style="display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap;">
+    <div>
+        <h2 style="font-size:24px; margin-bottom:6px;">Fanlar bazasi</h2>
+        <p style="color:#94a3b8;">Test natijalari bog‘lanadigan fanlar</p>
     </div>
-
-    <div class="card">
-        <h2>
-            {% with count=0 %}
-                {{ subjects|length }}
-            {% endwith %}
-        </h2>
-        <p>Ro‘yxatdagi fanlar</p>
-    </div>
-</div>
-
-<div style="margin-top:25px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;">
 
     <div style="display:flex; gap:12px; flex-wrap:wrap;">
-        <a href="{% url 'subject_seed' %}" class="btn-secondary">
-            Asosiy fanlarni yaratish
-        </a>
+        <a href="{% url 'subject_seed' %}" class="btn btn-dark">⚙️ Asosiy fanlarni yaratish</a>
+        <a href="{% url 'subject_create' %}" class="add-btn">➕ Fan qo‘shish</a>
+    </div>
+</div>
 
-        <a href="{% url 'subject_create' %}" class="btn-primary">
-            + Fan qo‘shish
-        </a>
+<div class="cards">
+    <div class="card">
+        <p>Jami fanlar</p>
+        <h2>{{ subjects|length }}</h2>
+        <p>ro‘yxatdagi fanlar</p>
     </div>
 
+    <div class="card">
+        <p>Faol fanlar</p>
+        <h2 style="color:#22c55e;">{{ subjects|length }}</h2>
+        <p>natijalar uchun</p>
+    </div>
+
+    <div class="card">
+        <p>Standart ball</p>
+        <h2 style="color:#38bdf8;">4</h2>
+        <p>1 savol uchun</p>
+    </div>
+
+    <div class="card">
+        <p>Maksimal ball</p>
+        <h2 style="color:#f59e0b;">100</h2>
+        <p>odatiy limit</p>
+    </div>
 </div>
 
-<div class="card" style="margin-top:25px; overflow-x:auto;">
+<div class="table-card">
+    <div style="padding:18px 20px; border-bottom:1px solid rgba(148,163,184,.12); display:flex; justify-content:space-between; gap:12px; align-items:center;">
+        <h3>Fanlar ro‘yxati</h3>
+        <span class="badge badge-muted">{{ subjects|length }} ta fan</span>
+    </div>
 
-    <table style="width:100%; border-collapse:collapse;">
-        <thead>
-            <tr style="color:#49ff9a; text-align:left;">
-                <th style="padding:14px;">Fan</th>
-                <th style="padding:14px;">Kod</th>
-                <th style="padding:14px;">Maksimal ball</th>
-                <th style="padding:14px;">1 savol bali</th>
-                <th style="padding:14px;">Holat</th>
-                <th style="padding:14px;">Amallar</th>
-            </tr>
-        </thead>
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Fan</th>
+                    <th>Kod</th>
+                    <th>Maksimal ball</th>
+                    <th>1 savol bali</th>
+                    <th>Holat</th>
+                    <th>Amallar</th>
+                </tr>
+            </thead>
 
-        <tbody>
-            {% for subject in subjects %}
-            <tr style="border-top:1px solid rgba(73,255,154,.15);">
-                <td style="padding:14px; font-weight:bold;">
-                    <span style="
-                        display:inline-block;
-                        width:10px;
-                        height:10px;
-                        border-radius:50%;
-                        background:{{ subject.color }};
-                        margin-right:8px;
-                    "></span>
-                    {{ subject.name }}
-                </td>
+            <tbody>
+                {% for subject in subjects %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
 
-                <td style="padding:14px;">
-                    {{ subject.code|default:"-" }}
-                </td>
+                    <td>
+                        <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:{{ subject.color }}; margin-right:8px;"></span>
+                        <b>{{ subject.name }}</b>
+                    </td>
 
-                <td style="padding:14px;">
-                    {{ subject.max_score }}
-                </td>
+                    <td>
+                        {% if subject.code %}
+                            <span class="badge badge-info">{{ subject.code }}</span>
+                        {% else %}
+                            <span style="color:#64748b;">-</span>
+                        {% endif %}
+                    </td>
 
-                <td style="padding:14px;">
-                    {{ subject.default_question_score }}
-                </td>
+                    <td>{{ subject.max_score }}</td>
+                    <td>{{ subject.default_question_score }}</td>
 
-                <td style="padding:14px;">
-                    {% if subject.is_active %}
-                        <span style="color:#49ff9a; font-weight:bold;">Faol</span>
-                    {% else %}
-                        <span style="color:#ff6b6b; font-weight:bold;">Nofaol</span>
-                    {% endif %}
-                </td>
+                    <td>
+                        {% if subject.is_active %}
+                            <span class="badge badge-success">Faol</span>
+                        {% else %}
+                            <span class="badge badge-danger">Nofaol</span>
+                        {% endif %}
+                    </td>
 
-                <td style="padding:14px; white-space:nowrap;">
-                    <a href="{% url 'subject_update' subject.id %}" style="color:#ffd166; text-decoration:none;">
-                        Tahrirlash
-                    </a>
-                    |
-                    <a href="{% url 'subject_delete' subject.id %}" style="color:#ff6b6b; text-decoration:none;">
-                        O‘chirish
-                    </a>
-                </td>
-            </tr>
-
-            {% empty %}
-
-            <tr>
-                <td colspan="6" style="padding:25px; color:#b9c7bf;">
-                    Hali fanlar yo‘q.
-                </td>
-            </tr>
-
-            {% endfor %}
-        </tbody>
-    </table>
-
+                    <td>
+                        <div style="display:flex; gap:6px;">
+                            <a href="{% url 'subject_update' subject.id %}" class="btn btn-warning" style="padding:9px 11px;">✏️</a>
+                            <a href="{% url 'subject_delete' subject.id %}" class="btn btn-danger" style="padding:9px 11px;">🗑</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align:center; padding:30px; color:#94a3b8;">
+                        Hali fanlar yo‘q.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
-
-<style>
-    .btn-primary {
-        background:#49ff9a;
-        color:#031008;
-        padding:14px 20px;
-        border-radius:14px;
-        text-decoration:none;
-        font-weight:bold;
-    }
-
-    .btn-secondary {
-        background:#0c1f16;
-        color:#49ff9a;
-        padding:14px 20px;
-        border-radius:14px;
-        text-decoration:none;
-        font-weight:bold;
-        border:1px solid rgba(73,255,154,.35);
-    }
-</style>
 
 {% endblock %}

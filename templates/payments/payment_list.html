@@ -1,0 +1,192 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}To‘lovlar{% endblock %}
+{% block page_title %}To‘lovlar{% endblock %}
+{% block page_subtitle %}O‘quvchilar to‘lovlari bo‘yicha umumiy ma’lumot{% endblock %}
+
+{% block content %}
+
+<div style="display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap;">
+    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <a href="{% url 'payment-create' %}" class="add-btn">💳 Yangi to‘lov</a>
+        <a href="{% url 'quick-payment' %}" class="btn btn-dark">⚡ Tezkor to‘lov</a>
+    </div>
+</div>
+
+<div class="cards">
+    <div class="card">
+        <p>Jami miqdor</p>
+        <h2>{{ total_amount|floatformat:0 }}</h2>
+        <p>so‘m</p>
+    </div>
+
+    <div class="card">
+        <p>To‘langan</p>
+        <h2>{{ total_paid|floatformat:0 }}</h2>
+        <p>so‘m</p>
+    </div>
+
+    <div class="card">
+        <p>Qolgan</p>
+        <h2>{{ total_remaining|floatformat:0 }}</h2>
+        <p>so‘m</p>
+    </div>
+
+    <div class="card">
+        <p>To‘lovlar soni</p>
+        <h2>{{ page_obj.paginator.count|default:0 }}</h2>
+        <p>jami yozuv</p>
+    </div>
+</div>
+
+<div class="card" style="margin-top:18px;">
+    <form method="get" style="display:grid; grid-template-columns:1fr 220px 120px 140px auto auto; gap:12px; align-items:end;">
+        <div>
+            <label style="display:block; margin-bottom:7px; color:#94a3b8;">O‘quvchi</label>
+            <input type="text" name="student" value="{{ request.GET.student }}" placeholder="Ism yoki familiya...">
+        </div>
+
+        <div>
+            <label style="display:block; margin-bottom:7px; color:#94a3b8;">Holati</label>
+            <select name="status">
+                <option value="">Barchasi</option>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label style="display:block; margin-bottom:7px; color:#94a3b8;">Oy</label>
+            <input type="text" name="month" value="{{ request.GET.month }}" placeholder="May">
+        </div>
+
+        <div>
+            <label style="display:block; margin-bottom:7px; color:#94a3b8;">Yil</label>
+            <input type="number" name="year" value="{{ request.GET.year }}" placeholder="2026">
+        </div>
+
+        <button type="submit">Filter</button>
+        <a href="{% url 'payment-list' %}" class="btn btn-dark">Tozalash</a>
+    </form>
+</div>
+
+<div class="table-card">
+    <div style="padding:18px 20px; border-bottom:1px solid rgba(148,163,184,.12);">
+        <h3>So‘nggi to‘lovlar</h3>
+    </div>
+
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>O‘quvchi</th>
+                    <th>Oy/Yil</th>
+                    <th>Asl miqdor</th>
+                    <th>Chegirma</th>
+                    <th>To‘lash kerak</th>
+                    <th>To‘langan</th>
+                    <th>Qolgan</th>
+                    <th>Holati</th>
+                    <th>Amallar</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for payment in payments %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+
+                    <td>
+                        <a href="{% url 'student-payments' payment.student.id %}" style="color:#f8fafc; font-weight:800;">
+                            {{ payment.student.last_name }} {{ payment.student.first_name }}
+                        </a>
+                        <br>
+                        <small style="color:#64748b;">ID: {{ payment.student.id }}</small>
+                    </td>
+
+                    <td>{{ payment.month }} / {{ payment.year }}</td>
+                    <td>{{ payment.base_amount|floatformat:0 }} so‘m</td>
+
+                    <td>
+                        {% if payment.discount_amount > 0 %}
+                            <span style="color:#22c55e;">{{ payment.discount_amount|floatformat:0 }}</span>
+                        {% else %}
+                            <span style="color:#64748b;">0</span>
+                        {% endif %}
+                    </td>
+
+                    <td><b>{{ payment.payable_amount|floatformat:0 }} so‘m</b></td>
+
+                    <td>
+                        {% if payment.paid_amount > 0 %}
+                            <span style="color:#22c55e;">{{ payment.paid_amount|floatformat:0 }}</span>
+                        {% else %}
+                            <span style="color:#ef4444;">0</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% with remaining=payment.get_remaining_amount %}
+                            {% if remaining <= 0 %}
+                                <span style="color:#22c55e;">0</span>
+                            {% else %}
+                                <span style="color:#ef4444;">{{ remaining|floatformat:0 }}</span>
+                            {% endif %}
+                        {% endwith %}
+                    </td>
+
+                    <td>
+                        {% if payment.status == 'paid' %}
+                            <span class="badge badge-success">{{ payment.get_status_display }}</span>
+                        {% elif payment.status == 'partially_paid' %}
+                            <span class="badge badge-warning">{{ payment.get_status_display }}</span>
+                        {% elif payment.status == 'overdue' %}
+                            <span class="badge badge-danger">{{ payment.get_status_display }}</span>
+                        {% elif payment.status == 'pending' %}
+                            <span class="badge badge-muted">{{ payment.get_status_display }}</span>
+                        {% else %}
+                            <span class="badge badge-info">{{ payment.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <div style="display:flex; gap:6px;">
+                            <a href="{% url 'payment-detail' payment.id %}" class="btn btn-info" style="padding:9px 11px;">👁</a>
+                            <a href="{% url 'payment-update' payment.id %}" class="btn btn-warning" style="padding:9px 11px;">✏️</a>
+                            <a href="{% url 'payment-delete' payment.id %}" class="btn btn-danger" style="padding:9px 11px;">🗑</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="10" style="text-align:center; padding:30px; color:#94a3b8;">
+                        To‘lovlar topilmadi.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if is_paginated %}
+<div style="margin-top:20px; display:flex; justify-content:center; gap:10px; align-items:center;">
+    {% if page_obj.has_previous %}
+        <a class="btn btn-dark" href="?page={{ page_obj.previous_page_number }}">Oldingi</a>
+    {% endif %}
+
+    <span style="color:#94a3b8;">
+        Sahifa {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+    </span>
+
+    {% if page_obj.has_next %}
+        <a class="btn btn-dark" href="?page={{ page_obj.next_page_number }}">Keyingi</a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

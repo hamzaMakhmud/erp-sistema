@@ -1,102 +1,159 @@
 {% extends "dashboard/base.html" %}
 
+{% block title %}{{ title }}{% endblock %}
 {% block page_title %}{{ title }}{% endblock %}
-{% block page_subtitle %}Ustoz ma’lumotlarini kiriting{% endblock %}
+{% block page_subtitle %}Ustoz ma’lumotlari, fanlari va sinflarini kiriting{% endblock %}
 
 {% block content %}
-<form method="post" style="margin-top:25px; max-width:900px;">
-    {% csrf_token %}
 
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
-        <input name="last_name" placeholder="Familiya" required value="{{ teacher.last_name|default:'' }}">
-        <input name="first_name" placeholder="Ism" required value="{{ teacher.first_name|default:'' }}">
-        <input name="phone" placeholder="Telefon" value="{{ teacher.phone|default:'' }}">
-    </div>
+<div style="display:grid; grid-template-columns:1.7fr .9fr; gap:20px; align-items:start;">
 
-    <div style="margin-top:20px;">
-        <h3>Fanlar</h3>
-        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px;">
-            {% for subject in subjects %}
+    <div class="card">
+        <form method="post">
+            {% csrf_token %}
+
+            <h3 style="margin-bottom:15px;">Asosiy ma’lumotlar</h3>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                <div>
+                    <label>Familiya <span style="color:#ef4444;">*</span></label>
+                    <input name="last_name" required value="{{ teacher.last_name|default:'' }}" placeholder="Familiya">
+                </div>
+
+                <div>
+                    <label>Ism <span style="color:#ef4444;">*</span></label>
+                    <input name="first_name" required value="{{ teacher.first_name|default:'' }}" placeholder="Ism">
+                </div>
+
+                <div style="grid-column:1 / -1;">
+                    <label>Telefon</label>
+                    <input name="phone" value="{{ teacher.phone|default:'' }}" placeholder="+998">
+                </div>
+            </div>
+
+            <h3 style="margin-top:25px; margin-bottom:15px;">Fanlar</h3>
+            <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px;">
+                {% for subject in subjects %}
+                    <label class="check-card">
+                        <input type="checkbox" name="subjects" value="{{ subject.id }}"
+                            {% if teacher and subject in teacher.subjects.all %}checked{% endif %}>
+                        <span>{{ subject.name }}</span>
+                    </label>
+                {% empty %}
+                    <p style="color:#94a3b8;">Fanlar topilmadi.</p>
+                {% endfor %}
+            </div>
+
+            <h3 style="margin-top:25px; margin-bottom:15px;">Sinflar</h3>
+            <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px;">
+                {% for class in classes %}
+                    <label class="check-card">
+                        <input type="checkbox" name="classes" value="{{ class.id }}"
+                            {% if teacher and class in teacher.classes.all %}checked{% endif %}>
+                        <span>{{ class.name }}</span>
+                    </label>
+                {% empty %}
+                    <p style="color:#94a3b8;">Sinflar topilmadi.</p>
+                {% endfor %}
+            </div>
+
+            <h3 style="margin-top:25px; margin-bottom:15px;">Holat va login</h3>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
                 <label class="check-card">
-                    <input type="checkbox" name="subjects" value="{{ subject.id }}"
-                        {% if teacher and subject in teacher.subjects.all %}checked{% endif %}>
-                    {{ subject.name }}
+                    <input type="checkbox" name="is_class_teacher" {% if teacher.is_class_teacher %}checked{% endif %}>
+                    <span>Sinf rahbar</span>
                 </label>
-            {% endfor %}
-        </div>
-    </div>
 
-    <div style="margin-top:20px;">
-        <h3>Sinflar</h3>
-        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px;">
-            {% for class in classes %}
                 <label class="check-card">
-                    <input type="checkbox" name="classes" value="{{ class.id }}"
-                        {% if teacher and class in teacher.classes.all %}checked{% endif %}>
-                    {{ class.name }}
+                    <input type="checkbox" name="is_active" {% if teacher.is_active or not teacher %}checked{% endif %}>
+                    <span>Faol</span>
                 </label>
-            {% endfor %}
+
+                <div>
+                    <label>Login username</label>
+                    <input name="username" value="{{ teacher.user.username|default:'' }}" placeholder="Login username">
+                </div>
+
+                <div>
+                    <label>Parol</label>
+                    <input name="password" type="password" placeholder="Parol {% if teacher %}(bo‘sh qoldirilsa o‘zgarmaydi){% endif %}">
+                </div>
+            </div>
+
+            <div style="margin-top:22px; display:flex; gap:12px; flex-wrap:wrap;">
+                <button type="submit">💾 Saqlash</button>
+                <a href="{% url 'teacher_list' %}" class="btn btn-dark">Ortga</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom:15px;">👨‍🏫 Ustoz kartasi</h3>
+
+        <div style="display:grid; gap:12px; color:#cbd5e1; line-height:1.7;">
+            <p>1. Ustozga fanlar biriktiriladi.</p>
+            <p>2. Sinflar orqali o‘quvchilar va davomat ko‘rinadi.</p>
+            <p>3. Login parol orqali ustoz shaxsiy kabinetga kiradi.</p>
+            <p>4. Sinf rahbar belgisi ustoz rolini aniqlaydi.</p>
+        </div>
+
+        <div style="margin-top:18px; padding:14px; border-radius:14px; background:rgba(34,197,94,.09); border:1px solid rgba(34,197,94,.22); color:#22c55e;">
+            Ustoz faqat o‘ziga biriktirilgan sinf va fanlar bilan ishlaydi.
         </div>
     </div>
 
-    <div style="margin-top:20; display:flex; gap:20px;">
-        <label>
-            <input type="checkbox" name="is_class_teacher" {% if teacher.is_class_teacher %}checked{% endif %}>
-            Sinf rahbar
-        </label>
-
-        <label>
-            <input type="checkbox" name="is_active" {% if teacher.is_active or not teacher %}checked{% endif %}>
-            Faol
-        </label>
-    </div>
-
-    <div style="margin-top:20px;">
-        <h3>Login ma'lumotlari</h3>
-
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
-            <input name="username" placeholder="Login username" value="{{ teacher.user.username|default:'' }}">
-            <input name="password" type="password" placeholder="Parol {% if teacher %}(bo'sh qoldirilsa o'zgarmaydi){% endif %}">
-        </div>
-    </div>
-
-    <button type="submit">Saqlash</button>
-    <a href="{% url 'teacher_list' %}" class="back">Ortga</a>
-</form>
+</div>
 
 <style>
-    input {
-        padding: 14px;
-        border-radius: 14px;
-        border: 1px solid rgba(73,255,154,.25);
-        background: #071a11;
-        color: white;
-        box-sizing: border-box;
+    label {
+        display: block;
+        margin-bottom: 7px;
+        color: #94a3b8;
+        font-weight: 700;
     }
 
     .check-card {
-        display:block;
-        background:#0c1f16;
-        border:1px solid rgba(73,255,154,.2);
-        padding:13px;
-        border-radius:13px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: rgba(15, 23, 42, .78);
+        border: 1px solid rgba(148, 163, 184, .16);
+        padding: 13px;
+        border-radius: 13px;
+        color: #e2e8f0;
+        margin: 0;
     }
 
-    button {
-        margin-top: 22px;
-        padding: 14px 22px;
-        border: none;
-        border-radius: 14px;
-        background: #49ff9a;
-        color: #031008;
-        font-weight: bold;
-        cursor: pointer;
+    .check-card input {
+        width: auto;
     }
 
-    .back {
-        margin-left: 10px;
-        color: #49ff9a;
-        text-decoration: none;
+    .check-card:hover {
+        border-color: rgba(34,197,94,.45);
+    }
+
+    @media(max-width: 1100px) {
+        div[style*="grid-template-columns:repeat(4, 1fr)"] {
+            grid-template-columns: repeat(2, 1fr) !important;
+        }
+    }
+
+    @media(max-width: 1000px) {
+        div[style*="grid-template-columns:1.7fr .9fr"] {
+            grid-template-columns: 1fr !important;
+        }
+    }
+
+    @media(max-width: 700px) {
+        div[style*="grid-template-columns:1fr 1fr"] {
+            grid-template-columns: 1fr !important;
+        }
+
+        div[style*="grid-template-columns:repeat(4, 1fr)"] {
+            grid-template-columns: 1fr !important;
+        }
     }
 </style>
+
 {% endblock %}

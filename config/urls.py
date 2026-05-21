@@ -9,9 +9,9 @@ urlpatterns = [
         "login/",
         LoginView.as_view(
             template_name="accounts/login.html",
-            redirect_authenticated_user=True
+            redirect_authenticated_user=True,
         ),
-        name="login"
+        name="login",
     ),
 
     path("logout/", LogoutView.as_view(), name="logout"),
@@ -23,7 +23,7 @@ urlpatterns = [
     path("attendance/", include("attendance.urls")),
     path("parents/", include("parents.urls")),
     path("reports/", include("reports.urls")),
-    
+    path("payments/", include("payments.urls")),
 
     path("", include("dashboard.urls")),
 ]

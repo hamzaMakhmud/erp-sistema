@@ -1,0 +1,177 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Chegirmalar{% endblock %}
+{% block page_title %}Chegirmalar{% endblock %}
+{% block page_subtitle %}O‘quvchilar uchun chegirmalar ro‘yxati{% endblock %}
+
+{% block content %}
+
+<div style="display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap;">
+    <div>
+        <h2 style="font-size:24px; margin-bottom:6px;">Chegirmalar nazorati</h2>
+        <p style="color:#94a3b8;">Foiz, belgilangan summa yoki tekin ta’lim chegirmalari</p>
+    </div>
+
+    <a href="{% url 'discount-create' %}" class="add-btn">➕ Yangi chegirma</a>
+</div>
+
+<div class="cards">
+    <div class="card">
+        <p>Jami chegirmalar</p>
+        <h2>{{ page_obj.paginator.count|default:0 }}</h2>
+        <p>ro‘yxatdagi yozuvlar</p>
+    </div>
+
+    <div class="card">
+        <p>Faol chegirmalar</p>
+        <h2 style="color:#22c55e;">{{ page_obj.paginator.count|default:0 }}</h2>
+        <p>amal qilayotgan</p>
+    </div>
+
+    <div class="card">
+        <p>Tekin ta’lim</p>
+        <h2 style="color:#38bdf8;">{{ free_students|default:0 }}</h2>
+        <p>o‘quvchilar</p>
+    </div>
+
+    <div class="card">
+        <p>Chegirmali</p>
+        <h2 style="color:#f59e0b;">{{ discounted_students|default:0 }}</h2>
+        <p>o‘quvchilar</p>
+    </div>
+</div>
+
+<div class="card" style="margin-top:18px;">
+    <form method="get" style="display:grid; grid-template-columns:1fr 210px 210px auto auto; gap:12px; align-items:end;">
+        <div>
+            <label style="display:block; margin-bottom:7px; color:#94a3b8;">O‘quvchi</label>
+            <input type="text" name="student" value="{{ request.GET.student }}" placeholder="Ism yoki familiya...">
+        </div>
+
+        <div>
+            <label style="display:block; margin-bottom:7px; color:#94a3b8;">Holati</label>
+            <select name="status">
+                <option value="">Barchasi</option>
+                <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>Faol</option>
+                <option value="inactive" {% if request.GET.status == 'inactive' %}selected{% endif %}>Faol emas</option>
+            </select>
+        </div>
+
+        <div>
+            <label style="display:block; margin-bottom:7px; color:#94a3b8;">Turi</label>
+            <select name="type">
+                <option value="">Barchasi</option>
+                {% for value, label in discount_types %}
+                    <option value="{{ value }}" {% if request.GET.type == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit">Filter</button>
+        <a href="{% url 'discount-list' %}" class="btn btn-dark">Tozalash</a>
+    </form>
+</div>
+
+<div class="table-card">
+    <div style="padding:18px 20px; border-bottom:1px solid rgba(148,163,184,.12);">
+        <h3>Chegirmalar ro‘yxati</h3>
+    </div>
+
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>O‘quvchi</th>
+                    <th>Chegirma turi</th>
+                    <th>Miqdori</th>
+                    <th>Sababi</th>
+                    <th>Boshlanish</th>
+                    <th>Tugash</th>
+                    <th>Holati</th>
+                    <th>Amallar</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for discount in discounts %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+
+                    <td>
+                        <a href="{% url 'student-payments' discount.student.id %}" style="color:#f8fafc; font-weight:800;">
+                            {{ discount.student.last_name }} {{ discount.student.first_name }}
+                        </a>
+                    </td>
+
+                    <td>
+                        <span class="badge badge-info">{{ discount.get_discount_type_display }}</span>
+                    </td>
+
+                    <td>
+                        {% if discount.discount_type == 'free' %}
+                            <span class="badge badge-success">Tekin</span>
+                        {% elif discount.discount_type == 'percentage' %}
+                            <b style="color:#22c55e;">{{ discount.discount_value }}%</b>
+                        {% else %}
+                            <b style="color:#22c55e;">{{ discount.discount_value }} so‘m</b>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ discount.reason|truncatewords:5|default:"-" }}</td>
+                    <td>{{ discount.start_date|date:"d.m.Y" }}</td>
+
+                    <td>
+                        {% if discount.end_date %}
+                            {{ discount.end_date|date:"d.m.Y" }}
+                        {% else %}
+                            <span style="color:#64748b;">—</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if discount.is_active %}
+                            <span class="badge badge-success">Faol</span>
+                        {% else %}
+                            <span class="badge badge-danger">Faol emas</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <div style="display:flex; gap:6px;">
+                            <a href="{% url 'discount-update' discount.id %}" class="btn btn-warning" style="padding:9px 11px;">✏️</a>
+                            <a href="{% url 'discount-delete' discount.id %}" class="btn btn-danger" style="padding:9px 11px;">🗑</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" style="text-align:center; padding:30px; color:#94a3b8;">
+                        Chegirmalar topilmadi.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if is_paginated %}
+<div style="margin-top:20px; display:flex; justify-content:center; gap:10px; align-items:center;">
+    {% if page_obj.has_previous %}
+        <a class="btn btn-dark" href="?page={{ page_obj.previous_page_number }}">Oldingi</a>
+    {% endif %}
+
+    <span style="color:#94a3b8;">
+        Sahifa {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+    </span>
+
+    {% if page_obj.has_next %}
+        <a class="btn btn-dark" href="?page={{ page_obj.next_page_number }}">Keyingi</a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

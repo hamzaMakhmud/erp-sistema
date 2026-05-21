@@ -1,0 +1,237 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}{{ student }}'s To'lovlari{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="fas fa-user-circle"></i> {{ student.last_name }} {{ student.first_name }}</h2>
+            <p class="text-muted">
+                {% if student.school_class %}
+                    <i class="fas fa-school"></i> {{ student.school_class }}
+                {% endif %}
+            </p>
+        </div>
+        <div class="col-md-4 text-right">
+            <a href="{% url 'payment-create' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Yangi To'lov
+            </a>
+            <a href="{% url 'quick-payment' %}" class="btn btn-success">
+                <i class="fas fa-bolt"></i> Tezkor To'lov
+            </a>
+        </div>
+    </div>
+
+    <!-- Asosiy Statistika -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h6 class="card-title text-muted">Jami Miqdor</h6>
+                    <h4 class="text-primary">{{ total_payable|floatformat:0 }} so'm</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h6 class="card-title text-muted">To'langan</h6>
+                    <h4 class="text-success">{{ total_paid|floatformat:0 }} so'm</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h6 class="card-title text-muted">Qolgan</h6>
+                    <h4 class="text-danger">{{ total_remaining|floatformat:0 }} so'm</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h6 class="card-title text-muted">To'lov Foizi</h6>
+                    {% if total_payable > 0 %}
+                        {% widthratio total_paid total_payable 100 as percentage %}
+                        <h4 class="text-info">{{ percentage }}%</h4>
+                    {% else %}
+                        <h4 class="text-muted">—</h4>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chegirma va To'lov Rejasi -->
+    <div class="row mb-4">
+        {% if discount %}
+        <div class="col-md-6">
+            <div class="card bg-light">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0"><i class="fas fa-percentage"></i> Chegirma Ma'lumotlari</h6>
+                </div>
+                <div class="card-body">
+                    {% if discount.discount_type == 'free' %}
+                        <p class="mb-2">
+                            <strong>Chegirma Turi:</strong> <span class="badge badge-success">Tekin Ta'lim</span>
+                        </p>
+                    {% elif discount.discount_type == 'percentage' %}
+                        <p class="mb-2">
+                            <strong>Chegirma Turi:</strong> <span class="badge badge-info">{{ discount.discount_type|upper }}</span>
+                        </p>
+                        <p class="mb-2">
+                            <strong>Foiz:</strong> {{ discount.discount_value }}%
+                        </p>
+                    {% else %}
+                        <p class="mb-2">
+                            <strong>Chegirma Turi:</strong> <span class="badge badge-info">Belgilangan Miqdor</span>
+                        </p>
+                        <p class="mb-2">
+                            <strong>Miqdor:</strong> {{ discount.discount_value }} so'm
+                        </p>
+                    {% endif %}
+                    <p class="mb-2">
+                        <strong>Sababi:</strong> {{ discount.reason|default:"—" }}
+                    </p>
+                    <p class="mb-2">
+                        <strong>Holati:</strong>
+                        {% if discount.is_active %}
+                            <span class="badge badge-success">Faol</span>
+                        {% else %}
+                            <span class="badge badge-secondary">Faol emas</span>
+                        {% endif %}
+                    </p>
+                    <a href="{% url 'discount-update' discount.id %}" class="btn btn-sm btn-warning">
+                        <i class="fas fa-edit"></i> Tahrirlash
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if payment_plan %}
+        <div class="col-md-6">
+            <div class="card bg-light">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="fas fa-calendar-alt"></i> To'lov Rejasi</h6>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        <strong>Jami Miqdor:</strong> {{ payment_plan.total_amount|floatformat:0 }} so'm
+                    </p>
+                    <p class="mb-2">
+                        <strong>Oylar Soni:</strong> {{ payment_plan.number_of_months }}
+                    </p>
+                    <p class="mb-2">
+                        <strong>Oylik To'lov:</strong> {{ payment_plan.monthly_amount|floatformat:0 }} so'm
+                    </p>
+                    <p class="mb-2">
+                        <strong>Davri:</strong> {{ payment_plan.start_date|date:"d.m.Y" }} - {{ payment_plan.end_date|date:"d.m.Y" }}
+                    </p>
+                    <p class="mb-2">
+                        <strong>Holati:</strong>
+                        {% if payment_plan.status == 'active' %}
+                            <span class="badge badge-success">Faol</span>
+                        {% elif payment_plan.status == 'completed' %}
+                            <span class="badge badge-info">Tugatildi</span>
+                        {% else %}
+                            <span class="badge badge-warning">To'xtatildi</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- To'lovlar Jadavali -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">To'lovlar Tarixi</h6>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Davr</th>
+                                <th>Asl Miqdor</th>
+                                <th>Chegirma</th>
+                                <th>To'lash Kerak</th>
+                                <th>To'langan</th>
+                                <th>Qolgan</th>
+                                <th>Holati</th>
+                                <th>Amallar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for payment in payments %}
+                            <tr>
+                                <td><strong>{{ payment.month }}/{{ payment.year }}</strong></td>
+                                <td>{{ payment.base_amount|floatformat:0 }} so'm</td>
+                                <td>
+                                    {% if payment.discount_amount > 0 %}
+                                        <span class="badge badge-success">-{{ payment.discount_amount|floatformat:0 }} so'm</span>
+                                    {% else %}
+                                        <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ payment.payable_amount|floatformat:0 }} so'm</td>
+                                <td>
+                                    {% if payment.paid_amount > 0 %}
+                                        <span class="badge badge-info">{{ payment.paid_amount|floatformat:0 }} so'm</span>
+                                    {% else %}
+                                        <span class="text-muted">0 so'm</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% with remaining=payment.get_remaining_amount %}
+                                        {% if remaining == 0 %}
+                                            <span class="badge badge-success">0 so'm</span>
+                                        {% elif remaining < 0 %}
+                                            <span class="badge badge-warning">{{ remaining|floatformat:0|stringformat:"-d" }} so'm</span>
+                                        {% else %}
+                                            <span class="badge badge-danger">{{ remaining|floatformat:0 }} so'm</span>
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                                <td>
+                                    {% if payment.status == 'paid' %}
+                                        <span class="badge badge-success">{{ payment.get_status_display }}</span>
+                                    {% elif payment.status == 'pending' %}
+                                        <span class="badge badge-warning">{{ payment.get_status_display }}</span>
+                                    {% elif payment.status == 'partially_paid' %}
+                                        <span class="badge badge-info">{{ payment.get_status_display }}</span>
+                                    {% elif payment.status == 'overdue' %}
+                                        <span class="badge badge-danger">{{ payment.get_status_display }}</span>
+                                    {% else %}
+                                        <span class="badge badge-secondary">{{ payment.get_status_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'payment-detail' payment.id %}" class="btn btn-sm btn-info" title="Ko'rish">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{% url 'payment-update' payment.id %}" class="btn btn-sm btn-warning" title="Tahrirlash">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    <i class="fas fa-inbox"></i> To'lovlar topilmadi
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,49 +1,86 @@
 {% extends "dashboard/base.html" %}
 
+{% block title %}{{ title }}{% endblock %}
 {% block page_title %}{{ title }}{% endblock %}
 {% block page_subtitle %}Sinf ma’lumotlarini kiriting{% endblock %}
 
 {% block content %}
-<form method="post" style="margin-top:25px; max-width:700px;">
-    {% csrf_token %}
 
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
-        <input name="name" placeholder="Sinf nomi: 9-B" required value="{{ school_class.name|default:'' }}">
-        <input name="teacher_name" placeholder="Sinf rahbari" value="{{ school_class.teacher_name|default:'' }}">
-        <input name="room" placeholder="Xona" value="{{ school_class.room|default:'' }}">
+<div style="display:grid; grid-template-columns:1.7fr .9fr; gap:20px; align-items:start;">
+
+    <div class="card">
+        <form method="post">
+            {% csrf_token %}
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                <div>
+                    <label>Sinf nomi <span style="color:#ef4444;">*</span></label>
+                    <input name="name" required value="{{ school_class.name|default:'' }}" placeholder="Masalan: 9-B">
+                </div>
+
+                <div>
+                    <label>Sinf rahbari</label>
+                    <input name="teacher_name" value="{{ school_class.teacher_name|default:'' }}" placeholder="Sinf rahbari">
+                </div>
+
+                <div style="grid-column:1 / -1;">
+                    <label>Xona</label>
+                    <input name="room" value="{{ school_class.room|default:'' }}" placeholder="Masalan: 204-xona">
+                </div>
+
+                <div style="grid-column:1 / -1;">
+                    <label>Izoh</label>
+                    <textarea name="description" placeholder="Izoh">{{ school_class.description|default:'' }}</textarea>
+                </div>
+            </div>
+
+            <div style="margin-top:22px; display:flex; gap:12px; flex-wrap:wrap;">
+                <button type="submit">💾 Saqlash</button>
+                <a href="{% url 'class_list' %}" class="btn btn-dark">Ortga</a>
+            </div>
+        </form>
     </div>
 
-    <textarea name="description" placeholder="Izoh" style="margin-top:15px; width:100%; height:100px;">{{ school_class.description|default:'' }}</textarea>
+    <div class="card">
+        <h3 style="margin-bottom:15px;">🏫 Sinf kartasi</h3>
 
-    <button type="submit">Saqlash</button>
-    <a href="{% url 'class_list' %}" class="back">Ortga</a>
-</form>
+        <div style="display:grid; gap:12px; color:#cbd5e1; line-height:1.7;">
+            <p>1. Sinf nomi o‘quvchilarga biriktiriladi.</p>
+            <p>2. Rahbar nomi dashboard va hisobotlarda ko‘rinadi.</p>
+            <p>3. Xona ma’lumoti ichki tartib uchun kerak.</p>
+            <p>4. O‘quvchilar shu sinf orqali filterlanadi.</p>
+        </div>
+
+        <div style="margin-top:18px; padding:14px; border-radius:14px; background:rgba(34,197,94,.09); border:1px solid rgba(34,197,94,.22); color:#22c55e;">
+            Sinf — davomat, natija va ota-ona monitoringining asosiy bog‘lovchisi.
+        </div>
+    </div>
+
+</div>
 
 <style>
-    input, textarea {
-        padding: 14px;
-        border-radius: 14px;
-        border: 1px solid rgba(73,255,154,.25);
-        background: #071a11;
-        color: white;
-        box-sizing: border-box;
+    label {
+        display:block;
+        margin-bottom:7px;
+        color:#94a3b8;
+        font-weight:700;
     }
 
-    button {
-        margin-top: 18px;
-        padding: 14px 22px;
-        border: none;
-        border-radius: 14px;
-        background: #49ff9a;
-        color: #031008;
-        font-weight: bold;
-        cursor: pointer;
+    textarea {
+        min-height:110px;
     }
 
-    .back {
-        margin-left: 10px;
-        color: #49ff9a;
-        text-decoration: none;
+    @media(max-width:1000px) {
+        div[style*="grid-template-columns:1.7fr .9fr"] {
+            grid-template-columns:1fr !important;
+        }
+    }
+
+    @media(max-width:700px) {
+        div[style*="grid-template-columns:1fr 1fr"] {
+            grid-template-columns:1fr !important;
+        }
     }
 </style>
+
 {% endblock %}

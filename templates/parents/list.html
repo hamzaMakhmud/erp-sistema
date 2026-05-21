@@ -1,84 +1,99 @@
 {% extends "dashboard/base.html" %}
 
+{% block title %}Ota-onalar{% endblock %}
 {% block page_title %}Ota-onalar{% endblock %}
 {% block page_subtitle %}Ota-onalar ro‘yxati va farzandlari{% endblock %}
 
 {% block content %}
 
-<div style="margin-top:25px; display:flex; justify-content:flex-end;">
-    <a href="{% url 'parent_create' %}" class="add-btn">+ Ota-ona qo‘shish</a>
+<div style="display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap;">
+    <div>
+        <h2 style="font-size:24px; margin-bottom:6px;">Ota-onalar bazasi</h2>
+        <p style="color:#94a3b8;">Ota-onalar loginlari va farzand biriktirishlari</p>
+    </div>
+
+    <a href="{% url 'parent_create' %}" class="add-btn">➕ Ota-ona qo‘shish</a>
 </div>
 
-<div class="card" style="margin-top:25px; overflow-x:auto;">
-    <table style="width:100%; border-collapse:collapse;">
-        <thead>
-            <tr style="color:#49ff9a; text-align:left;">
-                <th style="padding:14px;">F.I.Sh</th>
-                <th style="padding:14px;">Telefon</th>
-                <th style="padding:14px;">Login</th>
-                <th style="padding:14px;">Farzandlari</th>
-                <th style="padding:14px;">Holat</th>
-                <th style="padding:14px;">Amallar</th>
-            </tr>
-        </thead>
+<div class="table-card">
+    <div style="padding:18px 20px; border-bottom:1px solid rgba(148,163,184,.12); display:flex; justify-content:space-between; gap:12px; align-items:center;">
+        <h3>Ota-onalar ro‘yxati</h3>
+        <span class="badge badge-muted">{{ parents.count }} ta ota-ona</span>
+    </div>
 
-        <tbody>
-            {% for parent in parents %}
-            <tr style="border-top:1px solid rgba(73,255,154,.15);">
-                <td style="padding:14px; font-weight:bold;">{{ parent.full_name }}</td>
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Ota-ona</th>
+                    <th>Telefon</th>
+                    <th>Login</th>
+                    <th>Farzandlari</th>
+                    <th>Holat</th>
+                    <th>Amallar</th>
+                </tr>
+            </thead>
 
-                <td style="padding:14px;">{{ parent.phone }}</td>
+            <tbody>
+                {% for parent in parents %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
 
-                <td style="padding:14px;">
-                    {% if parent.user %}
-                        {{ parent.user.username }}
-                    {% else %}
-                        <span style="color:#ff8a8a;">Login yo‘q</span>
-                    {% endif %}
-                </td>
+                    <td>
+                        <a href="{% url 'parent_detail' parent.id %}" style="color:#f8fafc; font-weight:800;">
+                            {{ parent.full_name }}
+                        </a>
+                        <br>
+                        <small style="color:#64748b;">ID: {{ parent.id }}</small>
+                    </td>
 
-                <td style="padding:14px;">
-                    {% for student in parent.students.all %}
-                        <span style="
-                            display:inline-block;
-                            margin:3px;
-                            padding:6px 10px;
-                            border-radius:999px;
-                            background:rgba(73,255,154,.12);
-                            color:#e6fff0;
-                        ">
-                            {{ student.last_name }} {{ student.first_name }}
-                        </span>
-                    {% empty %}
-                        <span style="color:#b9c7bf;">Farzand yo‘q</span>
-                    {% endfor %}
-                </td>
+                    <td>{{ parent.phone }}</td>
 
-                <td style="padding:14px;">
-                    {% if parent.is_active %}
-                        <span style="color:#49ff9a; font-weight:bold;">Faol</span>
-                    {% else %}
-                        <span style="color:#ff6b6b; font-weight:bold;">Nofaol</span>
-                    {% endif %}
-                </td>
+                    <td>
+                        {% if parent.user %}
+                            <span class="badge badge-info">{{ parent.user.username }}</span>
+                        {% else %}
+                            <span class="badge badge-danger">Login yo‘q</span>
+                        {% endif %}
+                    </td>
 
-                <td style="padding:14px; white-space:nowrap;">
-                    <a href="{% url 'parent_detail' parent.id %}" style="color:#49ff9a; text-decoration:none;">Ko‘rish</a>
-                    |
-                    <a href="{% url 'parent_update' parent.id %}" style="color:#ffd166; text-decoration:none;">Tahrirlash</a>
-                    |
-                    <a href="{% url 'parent_delete' parent.id %}" style="color:#ff6b6b; text-decoration:none;">O‘chirish</a>
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="6" style="padding:25px; color:#b9c7bf;">
-                    Hali ota-ona qo‘shilmagan.
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                    <td>
+                        {% for student in parent.students.all %}
+                            <span class="badge badge-success" style="margin:3px;">
+                                {{ student.last_name }} {{ student.first_name }}
+                            </span>
+                        {% empty %}
+                            <span style="color:#64748b;">Farzand yo‘q</span>
+                        {% endfor %}
+                    </td>
+
+                    <td>
+                        {% if parent.is_active %}
+                            <span class="badge badge-success">Faol</span>
+                        {% else %}
+                            <span class="badge badge-danger">Nofaol</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <div style="display:flex; gap:6px;">
+                            <a href="{% url 'parent_detail' parent.id %}" class="btn btn-info" style="padding:9px 11px;">👁</a>
+                            <a href="{% url 'parent_update' parent.id %}" class="btn btn-warning" style="padding:9px 11px;">✏️</a>
+                            <a href="{% url 'parent_delete' parent.id %}" class="btn btn-danger" style="padding:9px 11px;">🗑</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align:center; padding:30px; color:#94a3b8;">
+                        Hali ota-ona qo‘shilmagan.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 
 {% endblock %}

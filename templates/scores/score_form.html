@@ -1,129 +1,144 @@
 {% extends "dashboard/base.html" %}
 
+{% block title %}{{ title }}{% endblock %}
 {% block page_title %}{{ title }}{% endblock %}
 {% block page_subtitle %}Test natijasini kiriting: to‘g‘ri javob × 1 savol bali = natija{% endblock %}
 
 {% block content %}
 
-<form method="post" style="margin-top:25px; max-width:900px;">
-    {% csrf_token %}
+<div style="display:grid; grid-template-columns:1.7fr .9fr; gap:20px; align-items:start;">
 
     <div class="card">
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+        <form method="post">
+            {% csrf_token %}
 
-            <input
-                name="title"
-                placeholder="Imtihon nomi: Aprel nazorat testi"
-                required
-                value="{{ result.exam.title|default:'' }}"
-            >
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
 
-            <select name="subject" required>
-                <option value="">Fanni tanlang</option>
-                {% for subject in subjects %}
-                    <option value="{{ subject.id }}"
-                        {% if result.exam.subject.id == subject.id %}selected{% endif %}
+                <div style="grid-column:1 / -1;">
+                    <label>Imtihon nomi <span style="color:#ef4444;">*</span></label>
+                    <input
+                        name="title"
+                        placeholder="Masalan: Aprel nazorat testi"
+                        required
+                        value="{{ result.exam.title|default:'' }}"
                     >
-                        {{ subject.name }}
-                    </option>
-                {% endfor %}
-            </select>
+                </div>
 
-            <select name="student" required>
-                <option value="">O‘quvchini tanlang</option>
-                {% for student in students %}
-                    <option value="{{ student.id }}"
-                        {% if result.student.id == student.id %}selected{% endif %}
-                    >
-                        {{ student.last_name }} {{ student.first_name }}
-                        — {{ student.school_class.name|default:"-" }}
-                    </option>
-                {% endfor %}
-            </select>
+                <div>
+                    <label>Fan <span style="color:#ef4444;">*</span></label>
+                    <select name="subject" required>
+                        <option value="">Fanni tanlang</option>
+                        {% for subject in subjects %}
+                            <option value="{{ subject.id }}"
+                                {% if result.exam.subject.id == subject.id %}selected{% endif %}
+                            >
+                                {{ subject.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
 
-            <select name="month" required>
-                <option value="">Oyni tanlang</option>
-                {% for value, label in months %}
-                    <option value="{{ value }}"
-                        {% if result.exam.month == value %}selected{% endif %}
-                    >
-                        {{ label }}
-                    </option>
-                {% endfor %}
-            </select>
+                <div>
+                    <label>O‘quvchi <span style="color:#ef4444;">*</span></label>
+                    <select name="student" required>
+                        <option value="">O‘quvchini tanlang</option>
+                        {% for student in students %}
+                            <option value="{{ student.id }}"
+                                {% if result.student.id == student.id %}selected{% endif %}
+                            >
+                                {{ student.last_name }} {{ student.first_name }} — {{ student.school_class.name|default:"-" }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
 
-            <input
-                name="year"
-                type="number"
-                placeholder="Yil"
-                value="{{ result.exam.year|default:'2026' }}"
-                required
-            >
+                <div>
+                    <label>Oy <span style="color:#ef4444;">*</span></label>
+                    <select name="month" required>
+                        <option value="">Oyni tanlang</option>
+                        {% for value, label in months %}
+                            <option value="{{ value }}"
+                                {% if result.exam.month == value %}selected{% endif %}
+                            >
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
 
-            <input
-                name="total_questions"
-                type="number"
-                placeholder="Savollar soni"
-                value="{{ result.exam.total_questions|default:'25' }}"
-                required
-            >
+                <div>
+                    <label>Yil <span style="color:#ef4444;">*</span></label>
+                    <input name="year" type="number" value="{{ result.exam.year|default:'2026' }}" required>
+                </div>
 
-            <input
-                name="score_per_question"
-                type="number"
-                step="0.01"
-                placeholder="1 ta savol bali"
-                value="{{ result.exam.score_per_question|default:'4' }}"
-                required
-            >
+                <div>
+                    <label>Savollar soni <span style="color:#ef4444;">*</span></label>
+                    <input name="total_questions" type="number" value="{{ result.exam.total_questions|default:'25' }}" required>
+                </div>
 
-            <input
-                name="correct_answers"
-                type="number"
-                placeholder="To‘g‘ri javoblar soni"
-                value="{{ result.correct_answers|default:'' }}"
-                required
-            >
+                <div>
+                    <label>1 ta savol bali <span style="color:#ef4444;">*</span></label>
+                    <input name="score_per_question" type="number" step="0.01" value="{{ result.exam.score_per_question|default:'4' }}" required>
+                </div>
 
-        </div>
+                <div style="grid-column:1 / -1;">
+                    <label>To‘g‘ri javoblar soni <span style="color:#ef4444;">*</span></label>
+                    <input name="correct_answers" type="number" value="{{ result.correct_answers|default:'' }}" required>
+                </div>
 
-        <textarea
-            name="comment"
-            placeholder="Izoh"
-            style="margin-top:15px; width:100%; height:100px;"
-        >{{ result.comment|default:'' }}</textarea>
+                <div style="grid-column:1 / -1;">
+                    <label>Izoh</label>
+                    <textarea name="comment" placeholder="Izoh">{{ result.comment|default:'' }}</textarea>
+                </div>
+
+            </div>
+
+            <div style="margin-top:22px; display:flex; gap:12px; flex-wrap:wrap;">
+                <button type="submit">💾 Saqlash</button>
+                <a href="{% url 'score_list' %}" class="btn btn-dark">Ortga</a>
+            </div>
+        </form>
     </div>
 
-    <button type="submit">Saqlash</button>
-    <a href="{% url 'score_list' %}" class="back">Ortga</a>
-</form>
+    <div class="card">
+        <h3 style="margin-bottom:15px;">⭐ Hisoblash formulasi</h3>
+
+        <div style="display:grid; gap:12px; color:#cbd5e1; line-height:1.7;">
+            <p>1. Savollar sonini kiriting.</p>
+            <p>2. Har bir savol balini belgilang.</p>
+            <p>3. To‘g‘ri javoblar sonini kiriting.</p>
+            <p>4. Tizim ball va foizni avtomatik hisoblaydi.</p>
+        </div>
+
+        <div style="margin-top:18px; padding:14px; border-radius:14px; background:rgba(34,197,94,.09); border:1px solid rgba(34,197,94,.22); color:#22c55e;">
+            Formula: to‘g‘ri javob × 1 savol bali = umumiy ball.
+        </div>
+    </div>
+
+</div>
 
 <style>
-    input, select, textarea {
-        width: 100%;
-        padding: 14px;
-        border-radius: 14px;
-        border: 1px solid rgba(73,255,154,.25);
-        background: #071a11;
-        color: white;
-        box-sizing: border-box;
+    label {
+        display: block;
+        margin-bottom: 7px;
+        color: #94a3b8;
+        font-weight: 700;
     }
 
-    button {
-        margin-top: 18px;
-        padding: 14px 22px;
-        border: none;
-        border-radius: 14px;
-        background: #49ff9a;
-        color: #031008;
-        font-weight: bold;
-        cursor: pointer;
+    textarea {
+        min-height: 110px;
     }
 
-    .back {
-        margin-left: 10px;
-        color: #49ff9a;
-        text-decoration: none;
+    @media(max-width: 1000px) {
+        div[style*="grid-template-columns:1.7fr .9fr"] {
+            grid-template-columns: 1fr !important;
+        }
+    }
+
+    @media(max-width: 700px) {
+        div[style*="grid-template-columns:1fr 1fr"] {
+            grid-template-columns: 1fr !important;
+        }
     }
 </style>
 

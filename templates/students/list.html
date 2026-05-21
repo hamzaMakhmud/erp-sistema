@@ -1,148 +1,195 @@
 {% extends "dashboard/base.html" %}
 
+{% block title %}O‘quvchilar{% endblock %}
 {% block page_title %}O‘quvchilar{% endblock %}
 {% block page_subtitle %}Maktabdagi barcha o‘quvchilar ro‘yxati{% endblock %}
 
 {% block content %}
 
-<div class="cards" style="margin-top:25px;">
-    <div class="card"><h2>{{ total_students }}</h2><p>Jami o‘quvchilar</p></div>
-    <div class="card"><h2>{{ active_students }}</h2><p>Faol</p></div>
-    <div class="card"><h2>{{ inactive_students }}</h2><p>Nofaol</p></div>
-    <div class="card"><h2>{{ graduated_students }}</h2><p>Bitirgan</p></div>
-</div>
-
-<div style="margin-top:25px; display:flex; justify-content:space-between; gap:15px; align-items:flex-start; flex-wrap:wrap;">
-
-    <form method="get" style="display:flex; gap:12px; flex-wrap:wrap; flex:1;">
-        <input
-            type="text"
-            name="q"
-            value="{{ query }}"
-            placeholder="Ism, familiya, sinf yoki telefon..."
-            style="min-width:260px; flex:1;"
-        >
-
-        <select name="class_id" style="min-width:180px;">
-            <option value="">Barcha sinflar</option>
-
-            {% for school_class in classes %}
-                <option value="{{ school_class.id }}"
-                    {% if class_id|stringformat:"s" == school_class.id|stringformat:"s" %}
-                        selected
-                    {% endif %}
-                >
-                    {{ school_class.name }}
-                </option>
-            {% endfor %}
-        </select>
-
-        <select name="status" style="min-width:160px;">
-            <option value="">Barcha holatlar</option>
-            <option value="active" {% if status == "active" %}selected{% endif %}>Faol</option>
-            <option value="inactive" {% if status == "inactive" %}selected{% endif %}>Nofaol</option>
-            <option value="graduated" {% if status == "graduated" %}selected{% endif %}>Bitirgan</option>
-        </select>
-
-        <button type="submit">Filter</button>
-
-        <a href="{% url 'student_list' %}"
-           class="btn"
-           style="background:#0c1f16; color:#49ff9a; border:1px solid rgba(73,255,154,.25);">
-            Tozalash
-        </a>
-    </form>
-
-    <div style="display:flex; gap:12px;">
-        <a href="{% url 'student_import_excel' %}"
-           style="background:#0c1f16; color:#49ff9a; padding:14px 20px; border-radius:14px; text-decoration:none; font-weight:bold; border:1px solid rgba(73,255,154,.35);">
-            Excel import
-        </a>
-
-        <a href="{% url 'student_create' %}"
-           style="background:#49ff9a; color:#031008; padding:14px 20px; border-radius:14px; text-decoration:none; font-weight:bold;">
-            + O‘quvchi qo‘shish
-        </a>
+<div style="display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap;">
+    <div>
+        <h2 style="font-size:24px; margin-bottom:6px;">O‘quvchilar bazasi</h2>
+        <p style="color:#94a3b8;">Sinf, status va qidiruv orqali o‘quvchilarni boshqaring</p>
     </div>
 
+    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <a href="{% url 'student_import_excel' %}" class="btn btn-dark">📥 Excel import</a>
+        <a href="{% url 'student_create' %}" class="add-btn">➕ O‘quvchi qo‘shish</a>
+    </div>
 </div>
 
-<div class="card" style="margin-top:25px; overflow-x:auto;">
-    <table style="width:100%; border-collapse:collapse;">
-        <thead>
-            <tr style="color:#49ff9a; text-align:left;">
-                <th style="padding:14px;">F.I.Sh</th>
-                <th style="padding:14px;">Sinf</th>
-                <th style="padding:14px;">Ota-ona</th>
-                <th style="padding:14px;">Telefon</th>
-                <th style="padding:14px;">Holat</th>
-                <th style="padding:14px;">Amallar</th>
-            </tr>
-        </thead>
+<div class="cards">
+    <div class="card">
+        <p>Jami o‘quvchilar</p>
+        <h2>{{ total_students }}</h2>
+        <p>umumiy son</p>
+    </div>
 
-        <tbody>
-            {% for student in students %}
-            <tr style="border-top:1px solid rgba(73,255,154,.15);">
-                <td style="padding:14px;">
-                    <a href="{% url 'student_detail' student.id %}" style="color:white; text-decoration:none; font-weight:bold;">
-                        {{ student.last_name }} {{ student.first_name }}
-                    </a>
-                </td>
+    <div class="card">
+        <p>Faol</p>
+        <h2 style="color:#22c55e;">{{ active_students }}</h2>
+        <p>o‘qiyotganlar</p>
+    </div>
 
-                <td style="padding:14px;">{{ student.school_class.name|default:"-" }}</td>
-                <td style="padding:14px;">{{ student.parent_full_name|default:"-" }}</td>
-                <td style="padding:14px;">{{ student.parent_phone|default:"-" }}</td>
+    <div class="card">
+        <p>Nofaol</p>
+        <h2 style="color:#ef4444;">{{ inactive_students }}</h2>
+        <p>vaqtincha nofaol</p>
+    </div>
 
-                <td style="padding:14px;">
-                    {% if student.status == "active" %}
-                        <span style="color:#49ff9a; font-weight:bold;">Faol</span>
-                    {% elif student.status == "inactive" %}
-                        <span style="color:#ff6b6b; font-weight:bold;">Nofaol</span>
-                    {% else %}
-                        <span style="color:#ffd166; font-weight:bold;">Bitirgan</span>
-                    {% endif %}
-                </td>
+    <div class="card">
+        <p>Bitirgan</p>
+        <h2 style="color:#f59e0b;">{{ graduated_students }}</h2>
+        <p>bitiruvchilar</p>
+    </div>
+</div>
 
-                <td style="padding:14px; white-space:nowrap;">
-                    <a href="{% url 'student_detail' student.id %}" style="color:#49ff9a; text-decoration:none;">Ko‘rish</a>
+<div class="card" style="margin-top:18px;">
+    <form method="get" style="display:grid; grid-template-columns:1fr 220px 190px auto auto; gap:12px; align-items:end;">
+        <div>
+            <label style="display:block; margin-bottom:7px; color:#94a3b8;">Qidirish</label>
+            <input
+                type="text"
+                name="q"
+                value="{{ query }}"
+                placeholder="Ism, familiya, sinf yoki telefon..."
+            >
+        </div>
 
-                    {% if request.user.role == "admin" or request.user.role == "director" %}
-                        |
-                        <a href="{% url 'student_update' student.id %}" style="color:#ffd166; text-decoration:none;">Tahrirlash</a>
-                        |
-                        <a href="{% url 'student_delete' student.id %}" style="color:#ff6b6b; text-decoration:none;">O‘chirish</a>
-                    {% endif %}
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="6" style="padding:25px; color:#b9c7bf;">
-                    O‘quvchi topilmadi.
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+        <div>
+            <label style="display:block; margin-bottom:7px; color:#94a3b8;">Sinf</label>
+            <select name="class_id">
+                <option value="">Barcha sinflar</option>
+                {% for school_class in classes %}
+                    <option value="{{ school_class.id }}"
+                        {% if class_id|stringformat:"s" == school_class.id|stringformat:"s" %}selected{% endif %}
+                    >
+                        {{ school_class.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label style="display:block; margin-bottom:7px; color:#94a3b8;">Holat</label>
+            <select name="status">
+                <option value="">Barcha holatlar</option>
+                <option value="active" {% if status == "active" %}selected{% endif %}>Faol</option>
+                <option value="inactive" {% if status == "inactive" %}selected{% endif %}>Nofaol</option>
+                <option value="graduated" {% if status == "graduated" %}selected{% endif %}>Bitirgan</option>
+            </select>
+        </div>
+
+        <button type="submit">Filter</button>
+        <a href="{% url 'student_list' %}" class="btn btn-dark">Tozalash</a>
+    </form>
+</div>
+
+<div class="table-card">
+    <div style="padding:18px 20px; border-bottom:1px solid rgba(148,163,184,.12); display:flex; justify-content:space-between; gap:12px; align-items:center;">
+        <h3>O‘quvchilar ro‘yxati</h3>
+        <span class="badge badge-muted">{{ total_students }} ta o‘quvchi</span>
+    </div>
+
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>O‘quvchi</th>
+                    <th>Sinf</th>
+                    <th>Ota-ona</th>
+                    <th>Telefon</th>
+                    <th>Holat</th>
+                    <th>Amallar</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+
+                    <td>
+                        <a href="{% url 'student_detail' student.id %}" style="color:#f8fafc; font-weight:800;">
+                            {{ student.last_name }} {{ student.first_name }}
+                        </a>
+                        <br>
+                        <small style="color:#64748b;">ID: {{ student.id }}</small>
+                    </td>
+
+                    <td>
+                        {% if student.school_class %}
+                            <span class="badge badge-info">{{ student.school_class.name }}</span>
+                        {% else %}
+                            <span style="color:#64748b;">-</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ student.parent_full_name|default:"-" }}</td>
+                    <td>{{ student.parent_phone|default:"-" }}</td>
+
+                    <td>
+                        {% if student.status == "active" %}
+                            <span class="badge badge-success">Faol</span>
+                        {% elif student.status == "inactive" %}
+                            <span class="badge badge-danger">Nofaol</span>
+                        {% else %}
+                            <span class="badge badge-warning">Bitirgan</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <div style="display:flex; gap:6px;">
+                            <a href="{% url 'student_detail' student.id %}" class="btn btn-info" style="padding:9px 11px;">👁</a>
+
+                            {% if request.user.role == "admin" or request.user.role == "director" %}
+                                <a href="{% url 'student_update' student.id %}" class="btn btn-warning" style="padding:9px 11px;">✏️</a>
+                                <a href="{% url 'student_delete' student.id %}" class="btn btn-danger" style="padding:9px 11px;">🗑</a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align:center; padding:30px; color:#94a3b8;">
+                        O‘quvchi topilmadi.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 
 {% if page_obj.has_other_pages %}
-<div style="margin-top:25px; display:flex; gap:10px; align-items:center;">
+<div style="margin-top:20px; display:flex; justify-content:center; gap:10px; align-items:center;">
     {% if page_obj.has_previous %}
-        <a class="btn" href="?q={{ query }}&class_id={{ class_id }}&status={{ status }}&page={{ page_obj.previous_page_number }}">
-            Oldingi
-        </a>
+        <a class="btn btn-dark" href="?q={{ query }}&class_id={{ class_id }}&status={{ status }}&page={{ page_obj.previous_page_number }}">Oldingi</a>
     {% endif %}
 
-    <span style="color:#b9c7bf;">
+    <span style="color:#94a3b8;">
         Sahifa {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
     </span>
 
     {% if page_obj.has_next %}
-        <a class="btn" href="?q={{ query }}&class_id={{ class_id }}&status={{ status }}&page={{ page_obj.next_page_number }}">
-            Keyingi
-        </a>
+        <a class="btn btn-dark" href="?q={{ query }}&class_id={{ class_id }}&status={{ status }}&page={{ page_obj.next_page_number }}">Keyingi</a>
     {% endif %}
 </div>
 {% endif %}
+
+<style>
+    @media(max-width: 1050px) {
+        form[method="get"] {
+            grid-template-columns: 1fr 1fr !important;
+        }
+    }
+
+    @media(max-width: 650px) {
+        form[method="get"] {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
 
 {% endblock %}

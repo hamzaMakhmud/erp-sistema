@@ -51,4 +51,37 @@
     </div>
 </div>
 
+<h2 style="margin-top:35px;">💳 To'lovlar</h2>
+
+<div class="cards">
+    <div class="card">
+        <h2 style="color:#49ff9a;">{{ total_payable|floatformat:0|add:"" }}</h2>
+        <p>Jami Miqdor (so'm)</p>
+    </div>
+
+    <div class="card">
+        <h2 style="color:#4fc3f7;">{{ total_paid|floatformat:0|add:"" }}</h2>
+        <p>To'langan (so'm)</p>
+    </div>
+
+    <div class="card">
+        <h2 style="color:#ff6e6e;">{{ total_remaining|floatformat:0|add:"" }}</h2>
+        <p>Qolgan (so'm)</p>
+    </div>
+
+    <div class="card">
+        <h2 style="color:#ffa726;">{{ pending_payments }}</h2>
+        <p>Kutilmoqda</p>
+    </div>
+</div>
+
+<div style="margin-top:20px;">
+    <a href="{% url 'payment-list' %}" class="btn" style="display:inline-block;">
+        💳 Barcha To'lovlarni Ko'rish
+    </a>
+    <a href="{% url 'quick-payment' %}" class="btn" style="display:inline-block;margin-left:10px;">
+        ⚡ Tezkor To'lov Qo'shish
+    </a>
+</div>
+
 {% endblock %}

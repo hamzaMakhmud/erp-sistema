@@ -1,5 +1,6 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
+from django.db.models import Sum
 
 from students.models import Student
 from teachers.models import Teacher
@@ -7,6 +8,7 @@ from school_classes.models import SchoolClass
 from scores.models import StudentResult
 from parents.models import Parent
 from attendance.models import Attendance
+from payments.models import Payment
 
 
 def landing_page(request):
@@ -19,6 +21,9 @@ def dashboard_view(request):
     context = {}
 
     if user.role in ["admin", "director"]:
+        total_payable = Payment.objects.aggregate(Sum('payable_amount'))['payable_amount__sum'] or 0
+        total_paid = Payment.objects.aggregate(Sum('paid_amount'))['paid_amount__sum'] or 0
+        
         context = {
             "students_count": Student.objects.count(),
             "teachers_count": Teacher.objects.count(),
@@ -29,6 +34,12 @@ def dashboard_view(request):
             "attendance_absent": Attendance.objects.filter(status="absent").count(),
             "attendance_late": Attendance.objects.filter(status="late").count(),
             "attendance_excused": Attendance.objects.filter(status="excused").count(),
+            
+            # Payment statistics
+            "total_payable": total_payable,
+            "total_paid": total_paid,
+            "total_remaining": total_payable - total_paid,
+            "pending_payments": Payment.objects.filter(status="pending").count(),
         }
 
     elif user.role == "teacher":
@@ -161,6 +172,9 @@ def dashboard_view(request):
         }
 
     elif user.role == "accountant":
+        total_payable = Payment.objects.aggregate(Sum('payable_amount'))['payable_amount__sum'] or 0
+        total_paid = Payment.objects.aggregate(Sum('paid_amount'))['paid_amount__sum'] or 0
+        
         context = {
             "students_count": Student.objects.count(),
             "teachers_count": Teacher.objects.count(),
@@ -171,6 +185,13 @@ def dashboard_view(request):
             "attendance_absent": Attendance.objects.filter(status="absent").count(),
             "attendance_late": Attendance.objects.filter(status="late").count(),
             "attendance_excused": Attendance.objects.filter(status="excused").count(),
+            
+            # Payment statistics
+            "total_payable": total_payable,
+            "total_paid": total_paid,
+            "total_remaining": total_payable - total_paid,
+            "pending_payments": Payment.objects.filter(status="pending").count(),
+            "paid_payments": Payment.objects.filter(status="paid").count(),
         }
 
     role_pages = {

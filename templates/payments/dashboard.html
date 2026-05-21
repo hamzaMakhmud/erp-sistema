@@ -1,0 +1,135 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}To‘lovlar Dashboard{% endblock %}
+{% block page_title %}To‘lovlar Dashboard{% endblock %}
+{% block page_subtitle %}Maktab to‘lovlari, qarzdorlik va chegirmalar statistikasi{% endblock %}
+
+{% block content %}
+
+<div style="display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap;">
+    <div>
+        <h2 style="font-size:24px; margin-bottom:6px;">Moliyaviy nazorat</h2>
+        <p style="color:#94a3b8;">To‘lovlar, qarzdorlik, qisman to‘lov va chegirmalar</p>
+    </div>
+
+    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <a href="{% url 'payment-create' %}" class="add-btn">➕ Yangi to‘lov</a>
+        <a href="{% url 'quick-payment' %}" class="btn btn-dark">⚡ Tezkor to‘lov</a>
+        <a href="{% url 'discount-list' %}" class="btn btn-dark">🏷 Chegirmalar</a>
+    </div>
+</div>
+
+<div class="cards">
+    <div class="card">
+        <p>Jami to‘lanishi kerak</p>
+        <h2>{{ total_payable|floatformat:0 }}</h2>
+        <p>so‘m</p>
+    </div>
+
+    <div class="card">
+        <p>Jami to‘langan</p>
+        <h2 style="color:#22c55e;">{{ total_paid|floatformat:0 }}</h2>
+        <p>so‘m</p>
+    </div>
+
+    <div class="card">
+        <p>Qarzdorlik</p>
+        <h2 style="color:#ef4444;">{{ total_remaining|floatformat:0 }}</h2>
+        <p>so‘m</p>
+    </div>
+
+    <div class="card">
+        <p>Chegirmalar</p>
+        <h2 style="color:#38bdf8;">{{ discounted_students }}</h2>
+        <p>faol chegirmalar</p>
+    </div>
+</div>
+
+<div class="cards">
+    <div class="card">
+        <p>To‘langanlar</p>
+        <h2 style="color:#22c55e;">{{ paid_count }}</h2>
+        <p>to‘liq yopilgan</p>
+    </div>
+
+    <div class="card">
+        <p>Kutilmoqda</p>
+        <h2 style="color:#94a3b8;">{{ pending_count }}</h2>
+        <p>to‘lanmagan</p>
+    </div>
+
+    <div class="card">
+        <p>Qisman to‘langan</p>
+        <h2 style="color:#f59e0b;">{{ partially_paid_count }}</h2>
+        <p>qisman yopilgan</p>
+    </div>
+
+    <div class="card">
+        <p>Muddati o‘tgan</p>
+        <h2 style="color:#ef4444;">{{ overdue_count }}</h2>
+        <p>kechikkan</p>
+    </div>
+</div>
+
+<div class="table-card">
+    <div style="padding:18px 20px; border-bottom:1px solid rgba(148,163,184,.12); display:flex; justify-content:space-between; gap:12px; align-items:center;">
+        <h3>Oxirgi to‘lovlar</h3>
+        <a href="{% url 'payment-list' %}" class="btn btn-dark" style="padding:9px 13px;">Barchasini ko‘rish</a>
+    </div>
+
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>O‘quvchi</th>
+                    <th>Oy/Yil</th>
+                    <th>To‘lash kerak</th>
+                    <th>To‘langan</th>
+                    <th>Holat</th>
+                    <th>Sana</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for payment in recent_payments %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+
+                    <td>
+                        <a href="{% url 'student-payments' payment.student.id %}" style="color:#f8fafc; font-weight:800;">
+                            {{ payment.student.last_name }} {{ payment.student.first_name }}
+                        </a>
+                    </td>
+
+                    <td>{{ payment.month }} / {{ payment.year }}</td>
+                    <td><b>{{ payment.payable_amount|floatformat:0 }}</b> so‘m</td>
+                    <td><span style="color:#22c55e;">{{ payment.paid_amount|floatformat:0 }}</span> so‘m</td>
+
+                    <td>
+                        {% if payment.status == 'paid' %}
+                            <span class="badge badge-success">{{ payment.get_status_display }}</span>
+                        {% elif payment.status == 'partially_paid' %}
+                            <span class="badge badge-warning">{{ payment.get_status_display }}</span>
+                        {% elif payment.status == 'overdue' %}
+                            <span class="badge badge-danger">{{ payment.get_status_display }}</span>
+                        {% else %}
+                            <span class="badge badge-muted">{{ payment.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ payment.payment_date|date:"d.m.Y"|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align:center; padding:30px; color:#94a3b8;">
+                        Hali to‘lov kiritilmagan.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,171 +1,230 @@
 {% extends "dashboard/base.html" %}
 
+{% block title %}Natijalar{% endblock %}
 {% block page_title %}Natijalar{% endblock %}
 {% block page_subtitle %}O‘quvchilarning test natijalari, ballari va foizlari{% endblock %}
 
 {% block content %}
 
-<div class="cards" style="margin-top:25px;">
-    <div class="card"><h2>{{ total_results }}</h2><p>Jami natijalar</p></div>
-    <div class="card"><h2>{{ average_percentage }}%</h2><p>O‘rtacha natija</p></div>
-    <div class="card"><h2>{{ highest_percentage }}%</h2><p>Eng yuqori</p></div>
-    <div class="card"><h2>{{ lowest_percentage }}%</h2><p>Eng past</p></div>
-</div>
-
-<div style="margin-top:25px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;">
-    <form method="get" style="display:flex; gap:10px; flex:1; flex-wrap:wrap;">
-        <input name="q" value="{{ query }}" placeholder="O‘quvchi, sinf yoki fan..." style="min-width:240px;">
-
-        <select name="class">
-            <option value="">Barcha sinflar</option>
-            {% for school_class in classes %}
-                <option value="{{ school_class.id }}" {% if selected_class|stringformat:"s" == school_class.id|stringformat:"s" %}selected{% endif %}>
-                    {{ school_class.name }}
-                </option>
-            {% endfor %}
-        </select>
-
-        <select name="subject">
-            <option value="">Barcha fanlar</option>
-            {% for subject in subjects %}
-                <option value="{{ subject.id }}" {% if selected_subject|stringformat:"s" == subject.id|stringformat:"s" %}selected{% endif %}>
-                    {{ subject.name }}
-                </option>
-            {% endfor %}
-        </select>
-
-        <select name="month">
-            <option value="">Barcha oylar</option>
-            {% for value, label in months %}
-                <option value="{{ value }}" {% if selected_month|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>
-                    {{ label }}
-                </option>
-            {% endfor %}
-        </select>
-
-        <input name="year" value="{{ selected_year }}" placeholder="Yil" style="max-width:90px;">
-
-        <button type="submit">Filter</button>
-
-        <a href="{% url 'score_list' %}"
-           class="btn"
-           style="background:#0c1f16; color:#49ff9a; border:1px solid rgba(73,255,154,.25);">
-            Tozalash
-        </a>
-    </form>
+<div style="display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap;">
+    <div>
+        <h2 style="font-size:24px; margin-bottom:6px;">Natijalar nazorati</h2>
+        <p style="color:#94a3b8;">Fan, sinf, oy va yil bo‘yicha test natijalarini kuzating</p>
+    </div>
 
     {% if request.user.role != "parent" %}
-        <a href="{% url 'score_create' %}" class="add-btn">+ Natija qo‘shish</a>
+        <a href="{% url 'score_create' %}" class="add-btn">➕ Natija qo‘shish</a>
     {% endif %}
 </div>
 
-<div class="card" style="margin-top:25px; overflow-x:auto;">
-    <table style="width:100%; border-collapse:collapse;">
-        <thead>
-            <tr style="color:#49ff9a; text-align:left;">
-                <th style="padding:14px;">O‘quvchi</th>
-                <th style="padding:14px;">Sinf</th>
-                <th style="padding:14px;">Fan</th>
-                <th style="padding:14px;">Oy/Yil</th>
-                <th style="padding:14px;">To‘g‘ri</th>
-                <th style="padding:14px;">Xato</th>
-                <th style="padding:14px;">Ball</th>
-                <th style="padding:14px;">Foiz</th>
-                <th style="padding:14px;">Holat</th>
+<div class="cards">
+    <div class="card">
+        <p>Jami natijalar</p>
+        <h2>{{ total_results }}</h2>
+        <p>test yozuvlari</p>
+    </div>
 
-                {% if request.user.role != "parent" %}
-                    <th style="padding:14px;">Amallar</th>
-                {% endif %}
-            </tr>
-        </thead>
+    <div class="card">
+        <p>O‘rtacha natija</p>
+        <h2 style="color:#22c55e;">{{ average_percentage }}%</h2>
+        <p>umumiy ko‘rsatkich</p>
+    </div>
 
-        <tbody>
-            {% for item in scores %}
+    <div class="card">
+        <p>Eng yuqori</p>
+        <h2 style="color:#f59e0b;">{{ highest_percentage }}%</h2>
+        <p>maksimal natija</p>
+    </div>
 
-            {% if item.percentage >= 85 %}
-                <tr style="border-top:1px solid rgba(73,255,154,.15);">
-            {% elif item.percentage >= 70 %}
-                <tr style="border-top:1px solid rgba(255,209,102,.2); background:rgba(255,209,102,.05);">
-            {% else %}
-                <tr style="border-top:1px solid rgba(255,107,107,.2); background:rgba(255,107,107,.06);">
-            {% endif %}
+    <div class="card">
+        <p>Eng past</p>
+        <h2 style="color:#ef4444;">{{ lowest_percentage }}%</h2>
+        <p>minimal natija</p>
+    </div>
+</div>
 
-                <td style="padding:14px; font-weight:bold;">
-                    {{ item.student.last_name }} {{ item.student.first_name }}
-                </td>
+<div class="card" style="margin-top:18px;">
+    <form method="get" style="display:grid; grid-template-columns:1fr 190px 220px 170px 120px auto auto; gap:12px; align-items:end;">
+        <div>
+            <label style="display:block; margin-bottom:7px; color:#94a3b8;">Qidirish</label>
+            <input name="q" value="{{ query }}" placeholder="O‘quvchi, sinf yoki fan...">
+        </div>
 
-                <td style="padding:14px;">
-                    {{ item.student.school_class.name|default:"-" }}
-                </td>
+        <div>
+            <label style="display:block; margin-bottom:7px; color:#94a3b8;">Sinf</label>
+            <select name="class">
+                <option value="">Barcha sinflar</option>
+                {% for school_class in classes %}
+                    <option value="{{ school_class.id }}" {% if selected_class|stringformat:"s" == school_class.id|stringformat:"s" %}selected{% endif %}>
+                        {{ school_class.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
 
-                <td style="padding:14px;">
-                    {{ item.exam.subject.name }}
-                </td>
+        <div>
+            <label style="display:block; margin-bottom:7px; color:#94a3b8;">Fan</label>
+            <select name="subject">
+                <option value="">Barcha fanlar</option>
+                {% for subject in subjects %}
+                    <option value="{{ subject.id }}" {% if selected_subject|stringformat:"s" == subject.id|stringformat:"s" %}selected{% endif %}>
+                        {{ subject.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
 
-                <td style="padding:14px;">
-                    {{ item.exam.get_month_display }} / {{ item.exam.year }}
-                </td>
+        <div>
+            <label style="display:block; margin-bottom:7px; color:#94a3b8;">Oy</label>
+            <select name="month">
+                <option value="">Barcha oylar</option>
+                {% for value, label in months %}
+                    <option value="{{ value }}" {% if selected_month|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
 
-                <td style="padding:14px;">
-                    {{ item.correct_answers }}
-                </td>
+        <div>
+            <label style="display:block; margin-bottom:7px; color:#94a3b8;">Yil</label>
+            <input name="year" value="{{ selected_year }}" placeholder="2026">
+        </div>
 
-                <td style="padding:14px;">
-                    {{ item.wrong_answers }}
-                </td>
+        <button type="submit">Filter</button>
+        <a href="{% url 'score_list' %}" class="btn btn-dark">Tozalash</a>
+    </form>
+</div>
 
-                <td style="padding:14px; color:#49ff9a; font-weight:bold;">
-                    {{ item.calculated_score }} / {{ item.exam.max_score }}
-                </td>
+<div class="table-card">
+    <div style="padding:18px 20px; border-bottom:1px solid rgba(148,163,184,.12); display:flex; justify-content:space-between; gap:12px; align-items:center;">
+        <h3>Natijalar ro‘yxati</h3>
+        <span class="badge badge-muted">{{ total_results }} ta natija</span>
+    </div>
 
-                <td style="padding:14px; font-weight:bold;">
-                    {{ item.percentage }}%
-                </td>
-
-                <td style="padding:14px;">
-                    {% if item.percentage >= 85 %}
-                        <span style="color:#49ff9a; font-weight:bold;">A'lo</span>
-                    {% elif item.percentage >= 70 %}
-                        <span style="color:#ffd166; font-weight:bold;">Yaxshi</span>
-                    {% else %}
-                        <span style="color:#ff6b6b; font-weight:bold;">Past</span>
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>O‘quvchi</th>
+                    <th>Sinf</th>
+                    <th>Fan</th>
+                    <th>Oy/Yil</th>
+                    <th>To‘g‘ri</th>
+                    <th>Xato</th>
+                    <th>Ball</th>
+                    <th>Foiz</th>
+                    <th>Holat</th>
+                    {% if request.user.role != "parent" %}
+                        <th>Amallar</th>
                     {% endif %}
-                </td>
+                </tr>
+            </thead>
 
-                {% if request.user.role != "parent" %}
-                    <td style="padding:14px; white-space:nowrap;">
-                        <a href="{% url 'score_update' item.id %}" style="color:#ffd166; text-decoration:none;">Tahrirlash</a>
-                        |
-                        <a href="{% url 'score_delete' item.id %}" style="color:#ff6b6b; text-decoration:none;">O‘chirish</a>
+            <tbody>
+                {% for item in scores %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+
+                    <td>
+                        <a href="{% url 'student_detail' item.student.id %}" style="color:#f8fafc; font-weight:800;">
+                            {{ item.student.last_name }} {{ item.student.first_name }}
+                        </a>
+                        <br>
+                        <small style="color:#64748b;">ID: {{ item.student.id }}</small>
                     </td>
-                {% endif %}
-            </tr>
 
-            {% empty %}
-            <tr>
-                <td colspan="10" style="padding:25px; color:#b9c7bf;">
-                    Natija topilmadi.
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                    <td>
+                        {% if item.student.school_class %}
+                            <span class="badge badge-info">{{ item.student.school_class.name }}</span>
+                        {% else %}
+                            <span style="color:#64748b;">-</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <b>{{ item.exam.subject.name }}</b>
+                    </td>
+
+                    <td>{{ item.exam.get_month_display }} / {{ item.exam.year }}</td>
+                    <td>{{ item.correct_answers }}</td>
+                    <td>{{ item.wrong_answers }}</td>
+
+                    <td>
+                        <b>{{ item.calculated_score }}</b>
+                        <span style="color:#64748b;">/ {{ item.exam.max_score }}</span>
+                    </td>
+
+                    <td>
+                        {% if item.percentage >= 85 %}
+                            <span style="color:#22c55e; font-weight:800;">{{ item.percentage }}%</span>
+                        {% elif item.percentage >= 70 %}
+                            <span style="color:#f59e0b; font-weight:800;">{{ item.percentage }}%</span>
+                        {% else %}
+                            <span style="color:#ef4444; font-weight:800;">{{ item.percentage }}%</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if item.percentage >= 85 %}
+                            <span class="badge badge-success">A’lo</span>
+                        {% elif item.percentage >= 70 %}
+                            <span class="badge badge-warning">Yaxshi</span>
+                        {% else %}
+                            <span class="badge badge-danger">Past</span>
+                        {% endif %}
+                    </td>
+
+                    {% if request.user.role != "parent" %}
+                    <td>
+                        <div style="display:flex; gap:6px;">
+                            <a href="{% url 'score_update' item.id %}" class="btn btn-warning" style="padding:9px 11px;">✏️</a>
+                            <a href="{% url 'score_delete' item.id %}" class="btn btn-danger" style="padding:9px 11px;">🗑</a>
+                        </div>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="11" style="text-align:center; padding:30px; color:#94a3b8;">
+                        Natija topilmadi.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 
 {% if page_obj.has_other_pages %}
-<div style="margin-top:25px; display:flex; gap:10px; align-items:center;">
+<div style="margin-top:20px; display:flex; justify-content:center; gap:10px; align-items:center;">
     {% if page_obj.has_previous %}
-        <a class="btn" href="?q={{ query }}&class={{ selected_class }}&subject={{ selected_subject }}&month={{ selected_month }}&year={{ selected_year }}&page={{ page_obj.previous_page_number }}">Oldingi</a>
+        <a class="btn btn-dark" href="?q={{ query }}&class={{ selected_class }}&subject={{ selected_subject }}&month={{ selected_month }}&year={{ selected_year }}&page={{ page_obj.previous_page_number }}">Oldingi</a>
     {% endif %}
 
-    <span style="color:#b9c7bf;">
+    <span style="color:#94a3b8;">
         Sahifa {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
     </span>
 
     {% if page_obj.has_next %}
-        <a class="btn" href="?q={{ query }}&class={{ selected_class }}&subject={{ selected_subject }}&month={{ selected_month }}&year={{ selected_year }}&page={{ page_obj.next_page_number }}">Keyingi</a>
+        <a class="btn btn-dark" href="?q={{ query }}&class={{ selected_class }}&subject={{ selected_subject }}&month={{ selected_month }}&year={{ selected_year }}&page={{ page_obj.next_page_number }}">Keyingi</a>
     {% endif %}
 </div>
 {% endif %}
+
+<style>
+    @media(max-width: 1250px) {
+        form[method="get"] {
+            grid-template-columns: 1fr 1fr !important;
+        }
+    }
+
+    @media(max-width: 650px) {
+        form[method="get"] {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
 
 {% endblock %}

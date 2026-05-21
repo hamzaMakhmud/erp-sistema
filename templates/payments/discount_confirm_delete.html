@@ -1,0 +1,24 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Chegirmani o‘chirish{% endblock %}
+{% block page_title %}Chegirmani o‘chirish{% endblock %}
+{% block page_subtitle %}Bu amalni ortga qaytarib bo‘lmaydi{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:780px; border-color:rgba(239,68,68,.35);">
+    <h2 style="color:#ef4444; margin-bottom:10px;">⚠️ Chegirmani o‘chirish</h2>
+    <p style="color:#cbd5e1; margin-bottom:20px;">Siz quyidagi chegirmani o‘chirishni xohlaysizmi?</p>
+
+    <div class="card" style="background:rgba(15,23,42,.65); margin-bottom:20px;">
+        <p><b>O‘quvchi:</b> {{ object.student.last_name }} {{ object.student.first_name }}</p>
+        <p><b>Chegirma:</b> {{ object.get_discount_description }}</p>
+        <p><b>Sababi:</b> {{ object.reason|default:"—" }}</p>
+    </div>
+
+    <form method="post" style="display:flex; gap:12px; flex-wrap:wrap;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Ha, o‘chirish</button>
+        <a href="{% url 'discount-list' %}" class="btn btn-dark">Bekor qilish</a>
+    </form>
+</div>
+{% endblock %}

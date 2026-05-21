@@ -1,72 +1,122 @@
 {% extends "dashboard/base.html" %}
 
+{% block title %}{{ parent.full_name }}{% endblock %}
 {% block page_title %}{{ parent.full_name }}{% endblock %}
 {% block page_subtitle %}Ota-ona profili va farzandlari{% endblock %}
 
 {% block content %}
 
-<div style="
-    margin-top:25px;
-    max-width:900px;
-    background:#0c1f16;
-    padding:28px;
-    border-radius:22px;
-    border:1px solid rgba(73,255,154,.2);
-">
-
-    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:15px;">
-        <div class="card">
-            <p style="color:#b9c7bf;">Telefon</p>
-            <h3>{{ parent.phone }}</h3>
-        </div>
-
-        <div class="card">
-            <p style="color:#b9c7bf;">Login</p>
-            <h3>
-                {% if parent.user %}
-                    {{ parent.user.username }}
-                {% else %}
-                    -
-                {% endif %}
-            </h3>
-        </div>
-
-        <div class="card">
-            <p style="color:#b9c7bf;">Holat</p>
-            <h3>
-                {% if parent.is_active %}
-                    <span style="color:#49ff9a;">Faol</span>
-                {% else %}
-                    <span style="color:#ff6b6b;">Nofaol</span>
-                {% endif %}
-            </h3>
-        </div>
+<div style="display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap;">
+    <div>
+        <h2 style="font-size:24px; margin-bottom:6px;">Ota-ona profili</h2>
+        <p style="color:#94a3b8;">Farzandlar monitoringi va login ma’lumotlari</p>
     </div>
 
-    <h3 style="margin-top:28px; color:#49ff9a;">Farzandlari</h3>
+    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <a href="{% url 'parent_update' parent.id %}" class="add-btn">✏️ Tahrirlash</a>
+        <a href="{% url 'parent_delete' parent.id %}" class="btn btn-danger">🗑 O‘chirish</a>
+        <a href="{% url 'parent_list' %}" class="btn btn-dark">Ortga</a>
+    </div>
+</div>
 
-    {% for student in parent.students.all %}
-        <div style="
-            margin-top:10px;
-            padding:16px;
-            border-radius:14px;
-            background:#071a11;
-            border:1px solid rgba(73,255,154,.12);
-        ">
-            <b>{{ student.last_name }} {{ student.first_name }}</b>
-            <br>
-            <span style="color:#b9c7bf;">
-                Sinf: {{ student.school_class.name|default:"-" }}
-            </span>
-        </div>
-    {% empty %}
-        <p style="color:#b9c7bf;">Farzand biriktirilmagan.</p>
-    {% endfor %}
+<div class="cards">
+    <div class="card">
+        <p>Telefon</p>
+        <h2 style="font-size:24px;">{{ parent.phone }}</h2>
+        <p>aloqa raqami</p>
+    </div>
 
-    <div style="margin-top:25px;">
-        <a href="{% url 'parent_update' parent.id %}" class="add-btn">Tahrirlash</a>
-        <a href="{% url 'parent_delete' parent.id %}" style="margin-left:10px; color:#ff8a8a; text-decoration:none;">O‘chirish</a>
-        <a href="{% url 'parent_list' %}" style="margin-left:10px; color:#49ff9a; text-decoration:none;">Ortga</a>
+    <div class="card">
+        <p>Login</p>
+        {% if parent.user %}
+            <h2 style="font-size:24px;">{{ parent.user.username }}</h2>
+        {% else %}
+            <h2 style="font-size:24px; color:#ef4444;">Yo‘q</h2>
+        {% endif %}
+        <p>kabinet uchun</p>
+    </div>
+
+    <div class="card">
+        <p>Farzandlar</p>
+        <h2>{{ parent.students.count }}</h2>
+        <p>biriktirilganlar</p>
+    </div>
+
+    <div class="card">
+        <p>Holat</p>
+        {% if parent.is_active %}
+            <h2 style="color:#22c55e;">Faol</h2>
+        {% else %}
+            <h2 style="color:#ef4444;">Nofaol</h2>
+        {% endif %}
+        <p>profil holati</p>
+    </div>
+</div>
+
+<div class="table-card">
+    <div style="padding:18px 20px; border-bottom:1px solid rgba(148,163,184,.12);">
+        <h3>Farzandlari</h3>
+    </div>
+
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>O‘quvchi</th>
+                    <th>Sinf</th>
+                    <th>Status</th>
+                    <th>Telefon</th>
+                    <th>Amal</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for student in parent.students.all %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+
+                    <td>
+                        <a href="{% url 'student_detail' student.id %}" style="color:#f8fafc; font-weight:800;">
+                            {{ student.last_name }} {{ student.first_name }}
+                        </a>
+                        <br>
+                        <small style="color:#64748b;">ID: {{ student.id }}</small>
+                    </td>
+
+                    <td>
+                        {% if student.school_class %}
+                            <span class="badge badge-info">{{ student.school_class.name }}</span>
+                        {% else %}
+                            <span style="color:#64748b;">-</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if student.status == "active" %}
+                            <span class="badge badge-success">Faol</span>
+                        {% elif student.status == "inactive" %}
+                            <span class="badge badge-danger">Nofaol</span>
+                        {% else %}
+                            <span class="badge badge-warning">Bitirgan</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ student.parent_phone|default:"-" }}</td>
+
+                    <td>
+                        <a href="{% url 'student_detail' student.id %}" class="btn btn-info" style="padding:9px 11px;">👁</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align:center; padding:30px; color:#94a3b8;">
+                        Farzand biriktirilmagan.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
 

@@ -1,205 +1,216 @@
 {% extends "dashboard/base.html" %}
 
+{% block title %}Ustozlar{% endblock %}
 {% block page_title %}Ustozlar{% endblock %}
-{% block page_subtitle %}Maktab ustozlari ro‘yxati{% endblock %}
+{% block page_subtitle %}Maktab ustozlari, fanlari va sinflari ro‘yxati{% endblock %}
 
 {% block content %}
 
-<div class="cards" style="margin-top:25px;">
+<div style="display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap;">
+    <div>
+        <h2 style="font-size:24px; margin-bottom:6px;">Ustozlar bazasi</h2>
+        <p style="color:#94a3b8;">Fan, sinf va status bo‘yicha ustozlarni boshqaring</p>
+    </div>
+
+    {% if request.user.role == "admin" or request.user.role == "director" %}
+        <a href="{% url 'teacher_create' %}" class="add-btn">➕ Ustoz qo‘shish</a>
+    {% endif %}
+</div>
+
+<div class="cards">
     <div class="card">
-        <h2>{{ total_teachers }}</h2>
         <p>Jami ustozlar</p>
+        <h2>{{ total_teachers }}</h2>
+        <p>umumiy son</p>
     </div>
 
     <div class="card">
-        <h2>{{ active_teachers }}</h2>
         <p>Faol ustozlar</p>
+        <h2 style="color:#22c55e;">{{ active_teachers }}</h2>
+        <p>ishlayotganlar</p>
     </div>
 
     <div class="card">
-        <h2>{{ inactive_teachers }}</h2>
         <p>Nofaol ustozlar</p>
+        <h2 style="color:#ef4444;">{{ inactive_teachers }}</h2>
+        <p>vaqtincha nofaol</p>
     </div>
 
     <div class="card">
-        <h2>{{ class_teachers }}</h2>
         <p>Sinf rahbarlar</p>
+        <h2 style="color:#f59e0b;">{{ class_teachers }}</h2>
+        <p>biriktirilganlar</p>
     </div>
 </div>
 
-<div style="margin-top:25px; display:flex; justify-content:space-between; gap:15px; align-items:flex-start; flex-wrap:wrap;">
+<div class="card" style="margin-top:18px;">
+    <form method="get" style="display:grid; grid-template-columns:1fr 220px 220px 190px auto auto; gap:12px; align-items:end;">
+        <div>
+            <label style="display:block; margin-bottom:7px; color:#94a3b8;">Qidirish</label>
+            <input
+                type="text"
+                name="q"
+                value="{{ query }}"
+                placeholder="Ism, familiya, telefon, fan yoki sinf..."
+            >
+        </div>
 
-    <form method="get" style="display:flex; gap:12px; flex-wrap:wrap; flex:1;">
+        <div>
+            <label style="display:block; margin-bottom:7px; color:#94a3b8;">Fan</label>
+            <select name="subject_id">
+                <option value="">Barcha fanlar</option>
+                {% for subject in subjects %}
+                    <option value="{{ subject.id }}"
+                        {% if subject_id|stringformat:"s" == subject.id|stringformat:"s" %}selected{% endif %}
+                    >
+                        {{ subject.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
 
-        <input
-            type="text"
-            name="q"
-            value="{{ query }}"
-            placeholder="Ism, familiya, telefon, fan yoki sinf..."
-            style="min-width:260px; flex:1;"
-        >
+        <div>
+            <label style="display:block; margin-bottom:7px; color:#94a3b8;">Sinf</label>
+            <select name="class_id">
+                <option value="">Barcha sinflar</option>
+                {% for school_class in classes %}
+                    <option value="{{ school_class.id }}"
+                        {% if class_id|stringformat:"s" == school_class.id|stringformat:"s" %}selected{% endif %}
+                    >
+                        {{ school_class.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
 
-        <select name="subject_id" style="min-width:170px;">
-            <option value="">Barcha fanlar</option>
-
-            {% for subject in subjects %}
-                <option value="{{ subject.id }}"
-                    {% if subject_id|stringformat:"s" == subject.id|stringformat:"s" %}
-                        selected
-                    {% endif %}
-                >
-                    {{ subject.name }}
-                </option>
-            {% endfor %}
-        </select>
-
-        <select name="class_id" style="min-width:170px;">
-            <option value="">Barcha sinflar</option>
-
-            {% for school_class in classes %}
-                <option value="{{ school_class.id }}"
-                    {% if class_id|stringformat:"s" == school_class.id|stringformat:"s" %}
-                        selected
-                    {% endif %}
-                >
-                    {{ school_class.name }}
-                </option>
-            {% endfor %}
-        </select>
-
-        <select name="status" style="min-width:150px;">
-            <option value="">Barcha holatlar</option>
-            <option value="active" {% if status == "active" %}selected{% endif %}>Faol</option>
-            <option value="inactive" {% if status == "inactive" %}selected{% endif %}>Nofaol</option>
-        </select>
+        <div>
+            <label style="display:block; margin-bottom:7px; color:#94a3b8;">Holat</label>
+            <select name="status">
+                <option value="">Barcha holatlar</option>
+                <option value="active" {% if status == "active" %}selected{% endif %}>Faol</option>
+                <option value="inactive" {% if status == "inactive" %}selected{% endif %}>Nofaol</option>
+            </select>
+        </div>
 
         <button type="submit">Filter</button>
-
-        <a href="{% url 'teacher_list' %}"
-           class="btn"
-           style="background:#0c1f16; color:#49ff9a; border:1px solid rgba(73,255,154,.25);">
-            Tozalash
-        </a>
-
+        <a href="{% url 'teacher_list' %}" class="btn btn-dark">Tozalash</a>
     </form>
-
-    <a href="{% url 'teacher_create' %}"
-       style="background:#49ff9a; color:#031008; padding:14px 20px; border-radius:14px; text-decoration:none; font-weight:bold;">
-        + Ustoz qo‘shish
-    </a>
-
 </div>
 
-<div class="card" style="margin-top:25px; overflow-x:auto;">
-    <table style="width:100%; border-collapse:collapse;">
-        <thead>
-            <tr style="color:#49ff9a; text-align:left;">
-                <th style="padding:14px;">F.I.Sh</th>
-                <th style="padding:14px;">Fanlar</th>
-                <th style="padding:14px;">Sinflar</th>
-                <th style="padding:14px;">Telefon</th>
-                <th style="padding:14px;">Holat</th>
-                <th style="padding:14px;">Amallar</th>
-            </tr>
-        </thead>
+<div class="table-card">
+    <div style="padding:18px 20px; border-bottom:1px solid rgba(148,163,184,.12); display:flex; justify-content:space-between; gap:12px; align-items:center;">
+        <h3>Ustozlar ro‘yxati</h3>
+        <span class="badge badge-muted">{{ total_teachers }} ta ustoz</span>
+    </div>
 
-        <tbody>
-            {% for teacher in teachers %}
-            <tr style="border-top:1px solid rgba(73,255,154,.15);">
-                <td style="padding:14px;">
-                    <a href="{% url 'teacher_detail' teacher.id %}" style="color:white; text-decoration:none; font-weight:bold;">
-                        {{ teacher.last_name }} {{ teacher.first_name }}
-                    </a>
-                    {% if teacher.is_class_teacher %}
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Ustoz</th>
+                    <th>Fanlar</th>
+                    <th>Sinflar</th>
+                    <th>Telefon</th>
+                    <th>Holat</th>
+                    <th>Amallar</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for teacher in teachers %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+
+                    <td>
+                        <a href="{% url 'teacher_detail' teacher.id %}" style="color:#f8fafc; font-weight:800;">
+                            {{ teacher.last_name }} {{ teacher.first_name }}
+                        </a>
                         <br>
-                        <small style="color:#ffd166;">Sinf rahbar</small>
-                    {% endif %}
-                </td>
+                        {% if teacher.is_class_teacher %}
+                            <small style="color:#f59e0b;">Sinf rahbar</small>
+                        {% else %}
+                            <small style="color:#64748b;">Ustoz</small>
+                        {% endif %}
+                    </td>
 
-                <td style="padding:14px;">
-                    {% for subject in teacher.subjects.all %}
-                        <span style="
-                            display:inline-block;
-                            margin:3px;
-                            padding:5px 9px;
-                            border-radius:999px;
-                            background:rgba(73,255,154,.12);
-                        ">
-                            {{ subject.name }}
-                        </span>
-                    {% empty %}
-                        <span style="color:#b9c7bf;">-</span>
-                    {% endfor %}
-                </td>
+                    <td>
+                        {% for subject in teacher.subjects.all %}
+                            <span class="badge badge-success" style="margin:3px;">{{ subject.name }}</span>
+                        {% empty %}
+                            <span style="color:#64748b;">-</span>
+                        {% endfor %}
+                    </td>
 
-                <td style="padding:14px;">
-                    {% for class in teacher.classes.all %}
-                        <span style="
-                            display:inline-block;
-                            margin:3px;
-                            padding:5px 9px;
-                            border-radius:999px;
-                            background:rgba(255,209,102,.12);
-                        ">
-                            {{ class.name }}
-                        </span>
-                    {% empty %}
-                        <span style="color:#b9c7bf;">-</span>
-                    {% endfor %}
-                </td>
+                    <td>
+                        {% for class in teacher.classes.all %}
+                            <span class="badge badge-warning" style="margin:3px;">{{ class.name }}</span>
+                        {% empty %}
+                            <span style="color:#64748b;">-</span>
+                        {% endfor %}
+                    </td>
 
-                <td style="padding:14px;">{{ teacher.phone|default:"-" }}</td>
+                    <td>{{ teacher.phone|default:"-" }}</td>
 
-                <td style="padding:14px;">
-                    {% if teacher.is_active %}
-                        <span style="color:#49ff9a; font-weight:bold;">Faol</span>
-                    {% else %}
-                        <span style="color:#ff6b6b; font-weight:bold;">Nofaol</span>
-                    {% endif %}
-                </td>
+                    <td>
+                        {% if teacher.is_active %}
+                            <span class="badge badge-success">Faol</span>
+                        {% else %}
+                            <span class="badge badge-danger">Nofaol</span>
+                        {% endif %}
+                    </td>
 
-                <td style="padding:14px; white-space:nowrap;">
-                    <a href="{% url 'teacher_detail' teacher.id %}" style="color:#49ff9a; text-decoration:none;">Ko‘rish</a>
+                    <td>
+                        <div style="display:flex; gap:6px;">
+                            <a href="{% url 'teacher_detail' teacher.id %}" class="btn btn-info" style="padding:9px 11px;">👁</a>
 
-                    {% if request.user.role == "admin" or request.user.role == "director" %}
-                        |
-                        <a href="{% url 'teacher_update' teacher.id %}" style="color:#ffd166; text-decoration:none;">Tahrirlash</a>
-                        |
-                        <a href="{% url 'teacher_delete' teacher.id %}" style="color:#ff6b6b; text-decoration:none;">O‘chirish</a>
-                    {% endif %}
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="6" style="padding:25px; color:#b9c7bf;">
-                    Ustoz topilmadi.
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                            {% if request.user.role == "admin" or request.user.role == "director" %}
+                                <a href="{% url 'teacher_update' teacher.id %}" class="btn btn-warning" style="padding:9px 11px;">✏️</a>
+                                <a href="{% url 'teacher_delete' teacher.id %}" class="btn btn-danger" style="padding:9px 11px;">🗑</a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align:center; padding:30px; color:#94a3b8;">
+                        Ustoz topilmadi.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 
 {% if page_obj.has_other_pages %}
-<div style="margin-top:25px; display:flex; gap:10px; align-items:center;">
-
+<div style="margin-top:20px; display:flex; justify-content:center; gap:10px; align-items:center;">
     {% if page_obj.has_previous %}
-        <a class="btn" href="?q={{ query }}&subject_id={{ subject_id }}&class_id={{ class_id }}&status={{ status }}&page={{ page_obj.previous_page_number }}">
-            Oldingi
-        </a>
+        <a class="btn btn-dark" href="?q={{ query }}&subject_id={{ subject_id }}&class_id={{ class_id }}&status={{ status }}&page={{ page_obj.previous_page_number }}">Oldingi</a>
     {% endif %}
 
-    <span style="color:#b9c7bf;">
+    <span style="color:#94a3b8;">
         Sahifa {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
     </span>
 
     {% if page_obj.has_next %}
-        <a class="btn" href="?q={{ query }}&subject_id={{ subject_id }}&class_id={{ class_id }}&status={{ status }}&page={{ page_obj.next_page_number }}">
-            Keyingi
-        </a>
+        <a class="btn btn-dark" href="?q={{ query }}&subject_id={{ subject_id }}&class_id={{ class_id }}&status={{ status }}&page={{ page_obj.next_page_number }}">Keyingi</a>
     {% endif %}
-
 </div>
 {% endif %}
+
+<style>
+    @media(max-width: 1200px) {
+        form[method="get"] {
+            grid-template-columns: 1fr 1fr !important;
+        }
+    }
+
+    @media(max-width: 650px) {
+        form[method="get"] {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
 
 {% endblock %}

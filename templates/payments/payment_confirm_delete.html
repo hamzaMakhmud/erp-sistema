@@ -1,0 +1,25 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}To‘lovni o‘chirish{% endblock %}
+{% block page_title %}To‘lovni o‘chirish{% endblock %}
+{% block page_subtitle %}Bu amalni ortga qaytarib bo‘lmaydi{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:780px; border-color:rgba(239,68,68,.35);">
+    <h2 style="color:#ef4444; margin-bottom:10px;">⚠️ To‘lovni o‘chirish</h2>
+    <p style="color:#cbd5e1; margin-bottom:20px;">Siz quyidagi to‘lovni o‘chirishni xohlaysizmi?</p>
+
+    <div class="card" style="background:rgba(15,23,42,.65); margin-bottom:20px;">
+        <p><b>O‘quvchi:</b> {{ object.student.last_name }} {{ object.student.first_name }}</p>
+        <p><b>Davr:</b> {{ object.month }} / {{ object.year }}</p>
+        <p><b>Miqdor:</b> {{ object.payable_amount|floatformat:0 }} so‘m</p>
+        <p><b>Holati:</b> <span class="badge badge-muted">{{ object.get_status_display }}</span></p>
+    </div>
+
+    <form method="post" style="display:flex; gap:12px; flex-wrap:wrap;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Ha, o‘chirish</button>
+        <a href="{% url 'payment-list' %}" class="btn btn-dark">Bekor qilish</a>
+    </form>
+</div>
+{% endblock %}

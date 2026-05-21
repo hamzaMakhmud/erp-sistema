@@ -1,0 +1,157 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Tezkor To'lov{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="fas fa-bolt"></i> Tezkor To'lov</h2>
+            <p class="text-muted">Oquvchiga tez orada to'lov qo'shing</p>
+        </div>
+        <div class="col-md-4 text-right">
+            <a href="{% url 'payment-list' %}" class="btn btn-secondary">
+                <i class="fas fa-list"></i> Barcha To'lovlar
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">To'lov Shaklini To'ldirish</h5>
+                </div>
+                <div class="card-body">
+                    {% if error %}
+                    <div class="alert alert-danger" role="alert">
+                        <i class="fas fa-exclamation-circle"></i> {{ error }}
+                    </div>
+                    {% endif %}
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="form-group">
+                            <label for="student" class="font-weight-bold">
+                                Oquvchi Tanlang <span class="text-danger">*</span>
+                            </label>
+                            <select name="student" id="student" class="form-control" required>
+                                <option value="">-- Oquvchini tanlang --</option>
+                                {% for student in students %}
+                                    <option value="{{ student.id }}">
+                                        {{ student.last_name }} {{ student.first_name }}
+                                        {% if student.school_class %}
+                                            ({{ student.school_class }})
+                                        {% endif %}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="amount_paid" class="font-weight-bold">
+                                To'lov Miqdori (so'm) <span class="text-danger">*</span>
+                            </label>
+                            <input type="number" name="amount_paid" id="amount_paid" class="form-control" 
+                                   placeholder="Miqdorni kiriting" required step="1000" min="0">
+                            <small class="form-text text-muted">
+                                Oquvchiga to'lanadigan so'm miqdorini kiriting
+                            </small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="payment_method" class="font-weight-bold">
+                                To'lov Usuli <span class="text-danger">*</span>
+                            </label>
+                            <select name="payment_method" id="payment_method" class="form-control" required>
+                                <option value="">-- Usulni tanlang --</option>
+                                <option value="cash">Naqd</option>
+                                <option value="card">Karta</option>
+                                <option value="transfer">O'tkazma</option>
+                                <option value="payme">Payme</option>
+                                <option value="click">Click</option>
+                                <option value="apelsin">Apelsin</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reference_number" class="font-weight-bold">
+                                Ish Havolasi (ixtiyoriy)
+                            </label>
+                            <input type="text" name="reference_number" id="reference_number" class="form-control" 
+                                   placeholder="Chek raqami, transaksiya ID, va boshqalar">
+                            <small class="form-text text-muted">
+                                To'lov havolasini kiriting (masalan: chek raqami, transaksiya ID)
+                            </small>
+                        </div>
+
+                        <div class="form-group mt-4">
+                            <button type="submit" class="btn btn-success btn-lg btn-block">
+                                <i class="fas fa-save"></i> To'lovni Qo'shish
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card bg-light">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Kuzatish</h5>
+                </div>
+                <div class="card-body">
+                    <h6 class="mb-3">Tezkor To'lov Nima?</h6>
+                    <p>Tezkor to'lov orqali oquvchining eng so'nggi to'lanmagan to'loviga miqdor qo'shishingiz mumkin.</p>
+
+                    <h6 class="mb-3 mt-4">Qanday ishlaydi?</h6>
+                    <ol>
+                        <li>Oquvchini tanlang</li>
+                        <li>To'lov miqdorini kiriting</li>
+                        <li>To'lov usulini tanlang</li>
+                        <li>Ish havolasini kiriting (ixtiyoriy)</li>
+                        <li>"To'lovni Qo'shish" tugmasini bosing</li>
+                    </ol>
+
+                    <div class="alert alert-info mt-4">
+                        <strong><i class="fas fa-exclamation-circle"></i> Eslatma:</strong>
+                        <p class="mb-0">Agar oquvchining to'lanmagan to'lovi bo'lsa, miqdor shu to'lovga qo'shiladi. Aks holda, sistem yangi to'lov yaratadi.</p>
+                    </div>
+
+                    <div class="alert alert-warning mt-3">
+                        <strong><i class="fas fa-exclamation-circle"></i> Muhim:</strong>
+                        <p class="mb-0">To'lov va ish havolasini to'g'ri kiriting. Xato kiritilgan ma'lumotlarni katta masalalar keltirib chiqarishi mumkin.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    select.form-control {
+        display: block;
+        width: 100%;
+        padding: 0.375rem 0.75rem;
+        font-size: 1rem;
+        line-height: 1.5;
+        color: #495057;
+        background-color: #fff;
+        border: 1px solid #ced4da;
+        border-radius: 0.25rem;
+    }
+
+    input.form-control {
+        display: block;
+        width: 100%;
+        padding: 0.375rem 0.75rem;
+        font-size: 1rem;
+        line-height: 1.5;
+        color: #495057;
+        background-color: #fff;
+        border: 1px solid #ced4da;
+        border-radius: 0.25rem;
+    }
+</style>
+{% endblock %}

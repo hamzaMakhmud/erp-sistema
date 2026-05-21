@@ -1,58 +1,109 @@
 {% extends "dashboard/base.html" %}
 
+{% block title %}{{ title }}{% endblock %}
 {% block page_title %}{{ title }}{% endblock %}
 {% block page_subtitle %}Fan ma’lumotlarini kiriting{% endblock %}
 
 {% block content %}
-<form method="post" style="margin-top:25px; max-width:750px;">
-    {% csrf_token %}
 
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
-        <input name="name" placeholder="Fan nomi" required value="{{ subject.name|default:'' }}">
-        <input name="code" placeholder="Kod: MATH, ENG..." value="{{ subject.code|default:'' }}">
+<div style="display:grid; grid-template-columns:1.7fr .9fr; gap:20px; align-items:start;">
 
-        <input name="max_score" type="number" placeholder="Maksimal ball" value="{{ subject.max_score|default:'100' }}">
-        <input name="default_question_score" type="number" step="0.01" placeholder="1 savol bali" value="{{ subject.default_question_score|default:'4' }}">
+    <div class="card">
+        <form method="post">
+            {% csrf_token %}
 
-        <input name="color" type="text" placeholder="Rang: #49ff9a" value="{{ subject.color|default:'#49ff9a' }}">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                <div>
+                    <label>Fan nomi <span style="color:#ef4444;">*</span></label>
+                    <input name="name" required value="{{ subject.name|default:'' }}" placeholder="Masalan: Matematika">
+                </div>
+
+                <div>
+                    <label>Kod</label>
+                    <input name="code" value="{{ subject.code|default:'' }}" placeholder="MATH, ENG...">
+                </div>
+
+                <div>
+                    <label>Maksimal ball</label>
+                    <input name="max_score" type="number" value="{{ subject.max_score|default:'100' }}" placeholder="100">
+                </div>
+
+                <div>
+                    <label>1 savol bali</label>
+                    <input name="default_question_score" type="number" step="0.01" value="{{ subject.default_question_score|default:'4' }}" placeholder="4">
+                </div>
+
+                <div>
+                    <label>Rang</label>
+                    <input name="color" type="text" value="{{ subject.color|default:'#22c55e' }}" placeholder="#22c55e">
+                </div>
+
+                <label class="check-card">
+                    <input type="checkbox" name="is_active" {% if subject.is_active or not subject %}checked{% endif %}>
+                    <span>Faol fan</span>
+                </label>
+            </div>
+
+            <div style="margin-top:22px; display:flex; gap:12px; flex-wrap:wrap;">
+                <button type="submit">💾 Saqlash</button>
+                <a href="{% url 'subject_list' %}" class="btn btn-dark">Ortga</a>
+            </div>
+        </form>
     </div>
 
-    <div style="margin-top:15px;">
-        <label>
-            <input type="checkbox" name="is_active" {% if subject.is_active or not subject %}checked{% endif %}>
-            Faol fan
-        </label>
+    <div class="card">
+        <h3 style="margin-bottom:15px;">📚 Fan sozlamasi</h3>
+
+        <div style="display:grid; gap:12px; color:#cbd5e1; line-height:1.7;">
+            <p>1. Fan nomi natijalar jadvalida ko‘rinadi.</p>
+            <p>2. Kod qisqa belgi sifatida ishlatiladi.</p>
+            <p>3. Maksimal ball va 1 savol bali test hisobida ishlaydi.</p>
+            <p>4. Rang fanlarni vizual ajratish uchun kerak.</p>
+        </div>
+
+        <div style="margin-top:18px; padding:14px; border-radius:14px; background:rgba(14,165,233,.09); border:1px solid rgba(14,165,233,.22); color:#7dd3fc;">
+            Masalan: Matematika — MATH — 100 ball — 4 ball.
+        </div>
     </div>
 
-    <button type="submit">Saqlash</button>
-    <a href="{% url 'subject_list' %}" class="back">Ortga</a>
-</form>
+</div>
 
 <style>
-    input {
-        padding: 14px;
-        border-radius: 14px;
-        border: 1px solid rgba(73,255,154,.25);
-        background: #071a11;
-        color: white;
-        box-sizing: border-box;
+    label {
+        display:block;
+        margin-bottom:7px;
+        color:#94a3b8;
+        font-weight:700;
     }
 
-    button {
-        margin-top: 18px;
-        padding: 14px 22px;
-        border: none;
-        border-radius: 14px;
-        background: #49ff9a;
-        color: #031008;
-        font-weight: bold;
-        cursor: pointer;
+    .check-card {
+        display:flex;
+        align-items:center;
+        gap:10px;
+        background:rgba(15, 23, 42, .78);
+        border:1px solid rgba(148, 163, 184, .16);
+        padding:13px;
+        border-radius:13px;
+        color:#e2e8f0;
+        margin:0;
+        align-self:end;
     }
 
-    .back {
-        margin-left: 10px;
-        color: #49ff9a;
-        text-decoration: none;
+    .check-card input {
+        width:auto;
+    }
+
+    @media(max-width:1000px) {
+        div[style*="grid-template-columns:1.7fr .9fr"] {
+            grid-template-columns:1fr !important;
+        }
+    }
+
+    @media(max-width:700px) {
+        div[style*="grid-template-columns:1fr 1fr"] {
+            grid-template-columns:1fr !important;
+        }
     }
 </style>
+
 {% endblock %}

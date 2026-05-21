@@ -1,86 +1,118 @@
 {% extends "dashboard/base.html" %}
 
+{% block title %}{{ title }}{% endblock %}
 {% block page_title %}{{ title }}{% endblock %}
-{% block page_subtitle %}O‘quvchi ma’lumotlarini kiriting{% endblock %}
+{% block page_subtitle %}O‘quvchi ma’lumotlarini kiriting va sinfga biriktiring{% endblock %}
 
 {% block content %}
 
-<form method="post" style="margin-top:25px; max-width:750px;">
-    {% csrf_token %}
+<div style="display:grid; grid-template-columns:1.7fr .9fr; gap:20px; align-items:start;">
 
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
-        <input name="last_name" placeholder="Familiya" required value="{{ student.last_name|default:'' }}">
-        <input name="first_name" placeholder="Ism" required value="{{ student.first_name|default:'' }}">
+    <div class="card">
+        <form method="post">
+            {% csrf_token %}
 
-        <input name="birth_date" type="date" value="{{ student.birth_date|date:'Y-m-d' }}">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                <div>
+                    <label>Familiya <span style="color:#ef4444;">*</span></label>
+                    <input name="last_name" required value="{{ student.last_name|default:'' }}" placeholder="Familiya">
+                </div>
 
-        <div>
-            <label>Sinf</label>
-            <select name="school_class">
-                <option value="">Sinf tanlang</option>
-                {% for class in classes %}
-                    <option value="{{ class.id }}"
-                        {% if student.school_class.id == class.id %}selected{% endif %}
-                    >
-                        {{ class.name }}
-                    </option>
-                {% endfor %}
-            </select>
+                <div>
+                    <label>Ism <span style="color:#ef4444;">*</span></label>
+                    <input name="first_name" required value="{{ student.first_name|default:'' }}" placeholder="Ism">
+                </div>
+
+                <div>
+                    <label>Tug‘ilgan sana</label>
+                    <input name="birth_date" type="date" value="{{ student.birth_date|date:'Y-m-d' }}">
+                </div>
+
+                <div>
+                    <label>Sinf</label>
+                    <select name="school_class">
+                        <option value="">Sinf tanlang</option>
+                        {% for class in classes %}
+                            <option value="{{ class.id }}"
+                                {% if student.school_class.id == class.id %}selected{% endif %}
+                            >
+                                {{ class.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label>Ota-ona F.I.Sh</label>
+                    <input name="parent_full_name" value="{{ student.parent_full_name|default:'' }}" placeholder="Ota-ona F.I.Sh">
+                </div>
+
+                <div>
+                    <label>Ota-ona telefoni</label>
+                    <input name="parent_phone" value="{{ student.parent_phone|default:'' }}" placeholder="+998">
+                </div>
+
+                <div>
+                    <label>Holat</label>
+                    <select name="status">
+                        <option value="active" {% if student.status == "active" %}selected{% endif %}>Faol</option>
+                        <option value="inactive" {% if student.status == "inactive" %}selected{% endif %}>Nofaol</option>
+                        <option value="graduated" {% if student.status == "graduated" %}selected{% endif %}>Bitirgan</option>
+                    </select>
+                </div>
+
+                <div style="grid-column:1 / -1;">
+                    <label>Manzil</label>
+                    <textarea name="address" placeholder="Manzil">{{ student.address|default:'' }}</textarea>
+                </div>
+            </div>
+
+            <div style="margin-top:22px; display:flex; gap:12px; flex-wrap:wrap;">
+                <button type="submit">💾 Saqlash</button>
+                <a href="{% url 'student_list' %}" class="btn btn-dark">Ortga</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom:15px;">👨‍🎓 O‘quvchi kartasi</h3>
+
+        <div style="display:grid; gap:12px; color:#cbd5e1; line-height:1.7;">
+            <p>1. O‘quvchining ism-familiyasini to‘g‘ri kiriting.</p>
+            <p>2. Sinf tanlash keyingi davomat va natijalar uchun kerak.</p>
+            <p>3. Ota-ona telefoni monitoring uchun ishlatiladi.</p>
+            <p>4. Status orqali o‘quvchi holati boshqariladi.</p>
         </div>
 
-        <input name="parent_full_name" placeholder="Ota-ona F.I.Sh" value="{{ student.parent_full_name|default:'' }}">
-        <input name="parent_phone" placeholder="Ota-ona telefoni" value="{{ student.parent_phone|default:'' }}">
-
-        <div>
-            <label>Holat</label>
-            <select name="status">
-                <option value="active" {% if student.status == "active" %}selected{% endif %}>Faol</option>
-                <option value="inactive" {% if student.status == "inactive" %}selected{% endif %}>Nofaol</option>
-                <option value="graduated" {% if student.status == "graduated" %}selected{% endif %}>Bitirgan</option>
-            </select>
+        <div style="margin-top:18px; padding:14px; border-radius:14px; background:rgba(14,165,233,.09); border:1px solid rgba(14,165,233,.22); color:#7dd3fc;">
+            To‘lov, natija va davomat ma’lumotlari shu profilga ulanadi.
         </div>
     </div>
 
-    <textarea name="address" placeholder="Manzil" style="margin-top:15px; width:100%; height:100px;">{{ student.address|default:'' }}</textarea>
-
-    <button type="submit">Saqlash</button>
-    <a href="{% url 'student_list' %}" class="back">Ortga</a>
-</form>
+</div>
 
 <style>
     label {
         display: block;
-        margin-bottom: 8px;
-        color: #49ff9a;
-        font-size: 14px;
-        font-weight: bold;
+        margin-bottom: 7px;
+        color: #94a3b8;
+        font-weight: 700;
     }
 
-    input, select, textarea {
-        width: 100%;
-        padding: 14px;
-        border-radius: 14px;
-        border: 1px solid rgba(73,255,154,.25);
-        background: #071a11;
-        color: white;
-        box-sizing: border-box;
+    textarea {
+        min-height: 110px;
     }
 
-    button {
-        margin-top: 18px;
-        padding: 14px 22px;
-        border: none;
-        border-radius: 14px;
-        background: #49ff9a;
-        color: #031008;
-        font-weight: bold;
-        cursor: pointer;
+    @media(max-width: 1000px) {
+        div[style*="grid-template-columns:1.7fr .9fr"] {
+            grid-template-columns: 1fr !important;
+        }
     }
 
-    .back {
-        margin-left: 10px;
-        color: #49ff9a;
-        text-decoration: none;
+    @media(max-width: 700px) {
+        div[style*="grid-template-columns:1fr 1fr"] {
+            grid-template-columns: 1fr !important;
+        }
     }
 </style>
 

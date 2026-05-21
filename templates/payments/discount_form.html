@@ -1,0 +1,140 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}
+    {% if form.instance.pk %}Chegirmani tahrirlash{% else %}Yangi chegirma{% endif %}
+{% endblock %}
+
+{% block page_title %}
+    {% if form.instance.pk %}Chegirmani tahrirlash{% else %}Yangi chegirma{% endif %}
+{% endblock %}
+
+{% block page_subtitle %}
+    O‘quvchi uchun individual chegirma kiriting
+{% endblock %}
+
+{% block content %}
+
+<div style="display:grid; grid-template-columns:1.7fr .9fr; gap:20px; align-items:start;">
+
+    <div class="card">
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div style="display:grid; gap:16px;">
+                <div>
+                    <label>O‘quvchi <span style="color:#ef4444;">*</span></label>
+                    {{ form.student }}
+                    {% if form.student.errors %}
+                        <small style="color:#ef4444;">{{ form.student.errors }}</small>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label>Chegirma turi <span style="color:#ef4444;">*</span></label>
+                    {{ form.discount_type }}
+                    {% if form.discount_type.errors %}
+                        <small style="color:#ef4444;">{{ form.discount_type.errors }}</small>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label>Chegirma miqdori <span style="color:#ef4444;">*</span></label>
+                    {{ form.discount_value }}
+                    {% if form.discount_value.errors %}
+                        <small style="color:#ef4444;">{{ form.discount_value.errors }}</small>
+                    {% endif %}
+                    <small style="color:#94a3b8;">Foiz uchun 0-100, summa uchun so‘m miqdorini kiriting.</small>
+                </div>
+
+                <div>
+                    <label>Sababi</label>
+                    {{ form.reason }}
+                    {% if form.reason.errors %}
+                        <small style="color:#ef4444;">{{ form.reason.errors }}</small>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label>Tugash sanasi</label>
+                    {{ form.end_date }}
+                    {% if form.end_date.errors %}
+                        <small style="color:#ef4444;">{{ form.end_date.errors }}</small>
+                    {% endif %}
+                </div>
+
+                <label class="check-card">
+                    {{ form.is_active }}
+                    <span>Faol chegirma</span>
+                </label>
+            </div>
+
+            <div style="margin-top:22px; display:flex; gap:12px; flex-wrap:wrap;">
+                <button type="submit">💾 Saqlash</button>
+                <a href="{% url 'discount-list' %}" class="btn btn-dark">Bekor qilish</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom:15px;">🏷 Chegirma turlari</h3>
+
+        <div style="display:grid; gap:14px; color:#cbd5e1; line-height:1.7;">
+            <div>
+                <b style="color:#22c55e;">Foiz chegirmasi</b>
+                <p>Masalan: 50% chegirma.</p>
+            </div>
+
+            <div>
+                <b style="color:#38bdf8;">Belgilangan summa</b>
+                <p>Masalan: 500 000 so‘m chegirma.</p>
+            </div>
+
+            <div>
+                <b style="color:#f59e0b;">Tekin ta’lim</b>
+                <p>O‘quvchi uchun to‘lov to‘liq bekor qilinadi.</p>
+            </div>
+        </div>
+
+        <div style="margin-top:18px; padding:14px; border-radius:14px; background:rgba(245,158,11,.09); border:1px solid rgba(245,158,11,.22); color:#f59e0b;">
+            Chegirma yangi payment yaratishda avtomatik hisoblanadi.
+        </div>
+    </div>
+
+</div>
+
+<style>
+    label {
+        display:block;
+        margin-bottom:7px;
+        color:#94a3b8;
+        font-weight:700;
+    }
+
+    textarea {
+        min-height:100px;
+    }
+
+    .check-card {
+        display:flex;
+        align-items:center;
+        gap:10px;
+        background:rgba(15, 23, 42, .78);
+        border:1px solid rgba(148, 163, 184, .16);
+        padding:13px;
+        border-radius:13px;
+        color:#e2e8f0;
+        margin:0;
+    }
+
+    .check-card input {
+        width:auto;
+    }
+
+    @media(max-width:1000px) {
+        div[style*="grid-template-columns:1.7fr .9fr"] {
+            grid-template-columns:1fr !important;
+        }
+    }
+</style>
+
+{% endblock %}

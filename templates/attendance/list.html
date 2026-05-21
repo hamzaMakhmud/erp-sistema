@@ -1,156 +1,181 @@
 {% extends "dashboard/base.html" %}
 
+{% block title %}Davomat{% endblock %}
 {% block page_title %}Davomat{% endblock %}
 {% block page_subtitle %}O‘quvchilar davomatini ko‘rish va filterlash{% endblock %}
 
 {% block content %}
 
-<div class="cards" style="margin-top:25px;">
+<div style="display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap;">
+    <div>
+        <h2 style="font-size:24px; margin-bottom:6px;">Davomat nazorati</h2>
+        <p style="color:#94a3b8;">Sinf, sana va holat bo‘yicha davomatni kuzating</p>
+    </div>
+
+    <a href="{% url 'attendance_create' %}" class="add-btn">➕ Davomat kiritish</a>
+</div>
+
+<div class="cards">
     <div class="card">
-        <h2>{{ total_attendance }}</h2>
         <p>Jami yozuvlar</p>
+        <h2>{{ total_attendance }}</h2>
+        <p>davomat qaydlari</p>
     </div>
 
     <div class="card">
-        <h2>{{ present_count }}</h2>
         <p>Keldi</p>
+        <h2 style="color:#22c55e;">{{ present_count }}</h2>
+        <p>mavjudlar</p>
     </div>
 
     <div class="card">
-        <h2>{{ absent_count }}</h2>
         <p>Kelmadi</p>
+        <h2 style="color:#ef4444;">{{ absent_count }}</h2>
+        <p>kelmaganlar</p>
     </div>
 
     <div class="card">
-        <h2>{{ late_count }}</h2>
         <p>Kechikdi</p>
+        <h2 style="color:#f59e0b;">{{ late_count }}</h2>
+        <p>kechikkanlar</p>
     </div>
 </div>
 
-<div style="margin-top:25px; display:flex; justify-content:space-between; gap:12px; align-items:flex-start; flex-wrap:wrap;">
+<div class="card" style="margin-top:18px;">
+    <form method="get" style="display:grid; grid-template-columns:1fr 220px 220px auto auto; gap:12px; align-items:end;">
+        <div>
+            <label style="display:block; margin-bottom:7px; color:#94a3b8;">Sinf</label>
+            <select name="class">
+                <option value="">Barcha sinflar</option>
+                {% for cls in classes %}
+                    <option value="{{ cls.id }}"
+                        {% if selected_class == cls.id|stringformat:"s" %}selected{% endif %}
+                    >
+                        {{ cls.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
 
-    <form method="get" style="display:flex; gap:10px; flex:1; flex-wrap:wrap;">
+        <div>
+            <label style="display:block; margin-bottom:7px; color:#94a3b8;">Sana</label>
+            <input type="date" name="date" value="{{ selected_date }}">
+        </div>
 
-        <select name="class" style="min-width:180px;">
-            <option value="">Barcha sinflar</option>
-
-            {% for cls in classes %}
-                <option value="{{ cls.id }}"
-                    {% if selected_class == cls.id|stringformat:"s" %}
-                        selected
-                    {% endif %}
-                >
-                    {{ cls.name }}
-                </option>
-            {% endfor %}
-        </select>
-
-        <input
-            type="date"
-            name="date"
-            value="{{ selected_date }}"
-        >
-
-        <select name="status" style="min-width:160px;">
-            <option value="">Barcha holatlar</option>
-            <option value="present" {% if selected_status == "present" %}selected{% endif %}>Keldi</option>
-            <option value="absent" {% if selected_status == "absent" %}selected{% endif %}>Kelmadi</option>
-            <option value="late" {% if selected_status == "late" %}selected{% endif %}>Kechikdi</option>
-            <option value="excused" {% if selected_status == "excused" %}selected{% endif %}>Sababli</option>
-        </select>
+        <div>
+            <label style="display:block; margin-bottom:7px; color:#94a3b8;">Holat</label>
+            <select name="status">
+                <option value="">Barcha holatlar</option>
+                <option value="present" {% if selected_status == "present" %}selected{% endif %}>Keldi</option>
+                <option value="absent" {% if selected_status == "absent" %}selected{% endif %}>Kelmadi</option>
+                <option value="late" {% if selected_status == "late" %}selected{% endif %}>Kechikdi</option>
+                <option value="excused" {% if selected_status == "excused" %}selected{% endif %}>Sababli</option>
+            </select>
+        </div>
 
         <button type="submit">Filter</button>
-
-        <a href="{% url 'attendance_list' %}"
-           class="btn"
-           style="background:#0c1f16; color:#49ff9a; border:1px solid rgba(73,255,154,.25);">
-            Tozalash
-        </a>
-
+        <a href="{% url 'attendance_list' %}" class="btn btn-dark">Tozalash</a>
     </form>
-
-    <a href="{% url 'attendance_create' %}" class="add-btn">
-        + Davomat kiritish
-    </a>
-
 </div>
 
-<div class="card" style="margin-top:25px; overflow-x:auto;">
+<div class="table-card">
+    <div style="padding:18px 20px; border-bottom:1px solid rgba(148,163,184,.12); display:flex; justify-content:space-between; gap:12px; align-items:center;">
+        <h3>Davomat yozuvlari</h3>
+        <span class="badge badge-muted">{{ total_attendance }} ta yozuv</span>
+    </div>
 
-    <table style="width:100%; border-collapse:collapse;">
-        <thead>
-            <tr style="color:#49ff9a; text-align:left;">
-                <th style="padding:14px;">Sana</th>
-                <th style="padding:14px;">O‘quvchi</th>
-                <th style="padding:14px;">Sinf</th>
-                <th style="padding:14px;">Holat</th>
-                <th style="padding:14px;">Izoh</th>
-            </tr>
-        </thead>
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Sana</th>
+                    <th>O‘quvchi</th>
+                    <th>Sinf</th>
+                    <th>Holat</th>
+                    <th>Izoh</th>
+                </tr>
+            </thead>
 
-        <tbody>
-            {% for item in attendances %}
-            <tr style="border-top:1px solid rgba(73,255,154,.15);">
-                <td style="padding:14px;">
-                    {{ item.date }}
-                </td>
+            <tbody>
+                {% for item in attendances %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
 
-                <td style="padding:14px; font-weight:bold;">
-                    {{ item.student.last_name }} {{ item.student.first_name }}
-                </td>
+                    <td>
+                        <b>{{ item.date }}</b>
+                    </td>
 
-                <td style="padding:14px;">
-                    {{ item.student.school_class.name|default:"-" }}
-                </td>
+                    <td>
+                        <a href="{% url 'student_detail' item.student.id %}" style="color:#f8fafc; font-weight:800;">
+                            {{ item.student.last_name }} {{ item.student.first_name }}
+                        </a>
+                        <br>
+                        <small style="color:#64748b;">ID: {{ item.student.id }}</small>
+                    </td>
 
-                <td style="padding:14px;">
-                    {% if item.status == "present" %}
-                        <span style="color:#49ff9a; font-weight:bold;">Keldi</span>
-                    {% elif item.status == "late" %}
-                        <span style="color:#ffd166; font-weight:bold;">Kechikdi</span>
-                    {% elif item.status == "excused" %}
-                        <span style="color:#61a5ff; font-weight:bold;">Sababli</span>
-                    {% else %}
-                        <span style="color:#ff6b6b; font-weight:bold;">Kelmadi</span>
-                    {% endif %}
-                </td>
+                    <td>
+                        {% if item.student.school_class %}
+                            <span class="badge badge-info">{{ item.student.school_class.name }}</span>
+                        {% else %}
+                            <span style="color:#64748b;">-</span>
+                        {% endif %}
+                    </td>
 
-                <td style="padding:14px;">
-                    {{ item.note|default:"-" }}
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="5" style="padding:25px; color:#b9c7bf;">
-                    Davomat yozuvlari topilmadi.
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                    <td>
+                        {% if item.status == "present" %}
+                            <span class="badge badge-success">Keldi</span>
+                        {% elif item.status == "late" %}
+                            <span class="badge badge-warning">Kechikdi</span>
+                        {% elif item.status == "excused" %}
+                            <span class="badge badge-info">Sababli</span>
+                        {% else %}
+                            <span class="badge badge-danger">Kelmadi</span>
+                        {% endif %}
+                    </td>
 
+                    <td>{{ item.note|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align:center; padding:30px; color:#94a3b8;">
+                        Davomat yozuvlari topilmadi.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 
 {% if page_obj.has_other_pages %}
-<div style="margin-top:25px; display:flex; gap:10px; align-items:center;">
-
+<div style="margin-top:20px; display:flex; justify-content:center; gap:10px; align-items:center;">
     {% if page_obj.has_previous %}
-        <a class="btn" href="?class={{ selected_class }}&date={{ selected_date }}&status={{ selected_status }}&page={{ page_obj.previous_page_number }}">
-            Oldingi
-        </a>
+        <a class="btn btn-dark" href="?class={{ selected_class }}&date={{ selected_date }}&status={{ selected_status }}&page={{ page_obj.previous_page_number }}">Oldingi</a>
     {% endif %}
 
-    <span style="color:#b9c7bf;">
+    <span style="color:#94a3b8;">
         Sahifa {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
     </span>
 
     {% if page_obj.has_next %}
-        <a class="btn" href="?class={{ selected_class }}&date={{ selected_date }}&status={{ selected_status }}&page={{ page_obj.next_page_number }}">
-            Keyingi
-        </a>
+        <a class="btn btn-dark" href="?class={{ selected_class }}&date={{ selected_date }}&status={{ selected_status }}&page={{ page_obj.next_page_number }}">Keyingi</a>
     {% endif %}
-
 </div>
 {% endif %}
+
+<style>
+    @media(max-width: 1000px) {
+        form[method="get"] {
+            grid-template-columns: 1fr 1fr !important;
+        }
+    }
+
+    @media(max-width: 650px) {
+        form[method="get"] {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
 
 {% endblock %}

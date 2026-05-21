@@ -1,0 +1,212 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}To'lov Detalyalari{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="fas fa-receipt"></i> To'lov Detalyalari</h2>
+        </div>
+        <div class="col-md-4 text-right">
+            <a href="{% url 'payment-update' payment.id %}" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Tahrirlash
+            </a>
+            <a href="{% url 'payment-list' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Orqaga
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Asosiy Ma'lumotlar -->
+        <div class="col-md-8">
+            <div class="card mb-3">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Asosiy Ma'lumotlar</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="text-muted">Oquvchi:</label>
+                            <p class="font-weight-bold">
+                                <a href="{% url 'student-payments' payment.student.id %}">
+                                    {{ payment.student.last_name }} {{ payment.student.first_name }}
+                                </a>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted">Davr:</label>
+                            <p class="font-weight-bold">{{ payment.month }}/{{ payment.year }}</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="text-muted">Sinfni:</label>
+                            <p class="font-weight-bold">
+                                {% if payment.student.school_class %}
+                                    {{ payment.student.school_class }}
+                                {% else %}
+                                    <span class="text-muted">Belgilanmagan</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted">Otalari:</label>
+                            <p class="font-weight-bold">
+                                {{ payment.student.parent_full_name|default:"—" }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Miqdor Ma'lumotlari -->
+            <div class="card mb-3">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">To'lov Miqdorlari</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="text-muted">Asl Miqdor:</label>
+                            <p class="font-weight-bold text-primary">{{ payment.base_amount|floatformat:0 }} so'm</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted">Chegirma:</label>
+                            <p class="font-weight-bold text-danger">{{ payment.discount_amount|floatformat:0 }} so'm</p>
+                        </div>
+                    </div>
+                    <div class="row mb-3 border-top pt-3">
+                        <div class="col-md-6">
+                            <label class="text-muted">To'lash Kerak:</label>
+                            <p class="font-weight-bold" style="font-size: 18px;">
+                                {{ payment.payable_amount|floatformat:0 }} so'm
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted">To'langan:</label>
+                            <p class="font-weight-bold text-success" style="font-size: 18px;">
+                                {{ payment.paid_amount|floatformat:0 }} so'm
+                            </p>
+                        </div>
+                    </div>
+                    <div class="row border-top pt-3">
+                        <div class="col-md-12">
+                            <label class="text-muted">Qolgan:</label>
+                            {% with remaining=payment.get_remaining_amount %}
+                                {% if remaining == 0 %}
+                                    <p class="font-weight-bold text-success" style="font-size: 20px;">
+                                        <i class="fas fa-check-circle"></i> Hammasini to'langan
+                                    </p>
+                                {% elif remaining < 0 %}
+                                    <p class="font-weight-bold text-warning" style="font-size: 20px;">
+                                        <i class="fas fa-money-bill"></i> Ortib o'tdik: {{ remaining|floatformat:0|stringformat:"-d" }} so'm
+                                    </p>
+                                {% else %}
+                                    <p class="font-weight-bold text-danger" style="font-size: 20px;">
+                                        <i class="fas fa-exclamation-circle"></i> {{ remaining|floatformat:0 }} so'm
+                                    </p>
+                                {% endif %}
+                            {% endwith %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- To'lov Ma'lumotlari -->
+            <div class="card mb-3">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">To'lov Ma'lumotlari</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="text-muted">Holati:</label>
+                            <p>
+                                {% if payment.status == 'paid' %}
+                                    <span class="badge badge-success" style="font-size: 14px;">{{ payment.get_status_display }}</span>
+                                {% elif payment.status == 'pending' %}
+                                    <span class="badge badge-warning" style="font-size: 14px;">{{ payment.get_status_display }}</span>
+                                {% elif payment.status == 'partially_paid' %}
+                                    <span class="badge badge-info" style="font-size: 14px;">{{ payment.get_status_display }}</span>
+                                {% elif payment.status == 'overdue' %}
+                                    <span class="badge badge-danger" style="font-size: 14px;">{{ payment.get_status_display }}</span>
+                                {% else %}
+                                    <span class="badge badge-secondary" style="font-size: 14px;">{{ payment.get_status_display }}</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted">To'lov Usuli:</label>
+                            <p class="font-weight-bold">{{ payment.get_payment_method_display|default:"—" }}</p>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="text-muted">To'lov Sanasi:</label>
+                            <p class="font-weight-bold">
+                                {% if payment.payment_date %}
+                                    {{ payment.payment_date|date:"d.m.Y H:i" }}
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted">Ish Havolasi:</label>
+                            <p class="font-weight-bold">{{ payment.reference_number|default:"—" }}</p>
+                        </div>
+                    </div>
+                    {% if payment.notes %}
+                    <div class="row">
+                        <div class="col-md-12">
+                            <label class="text-muted">Izohlar:</label>
+                            <p>{{ payment.notes }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- O'ng Taraf - To'lov Tarixi -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">To'lov Tarixi</h5>
+                </div>
+                <div class="card-body" style="max-height: 600px; overflow-y: auto;">
+                    {% if history %}
+                        {% for record in history %}
+                        <div class="border-bottom pb-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <p class="mb-1">
+                                        <strong class="text-success">+{{ record.amount_paid|floatformat:0 }} so'm</strong>
+                                    </p>
+                                    <small class="text-muted">
+                                        {{ record.payment_date|date:"d.m.Y H:i" }}
+                                    </small>
+                                </div>
+                            </div>
+                            <p class="mb-1"><small><strong>Usul:</strong> {{ record.get_payment_method_display }}</small></p>
+                            {% if record.reference_number %}
+                            <p class="mb-1"><small><strong>Havola:</strong> {{ record.reference_number }}</small></p>
+                            {% endif %}
+                            {% if record.notes %}
+                            <p class="mb-0"><small><strong>Izoh:</strong> {{ record.notes }}</small></p>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-center text-muted py-4">
+                            <i class="fas fa-inbox"></i> To'lov tarixi topilmadi
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
